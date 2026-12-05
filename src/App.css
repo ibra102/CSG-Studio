@@ -1,0 +1,29 @@
+﻿main {
+  max-width: 640px;
+  margin: 48px auto;
+  padding: 24px;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 280px;
+  padding: 10px;
+  border: 1px solid #64748b;
+  border-radius: 4px;
+  font: inherit;
+}
+
+input:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}

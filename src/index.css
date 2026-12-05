@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+:root {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  line-height: 1.55;
+  color: #1c1917;
+  background-color: #f7f7f2;
+}
+
+body {
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid #60862e;
+  outline-offset: 4px;
+}
+
+::selection {
+  color: #1c1917;
+  background-color: #d9edb9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  button,
+  a,
+  input {
+    transition: none;
+  }
+}

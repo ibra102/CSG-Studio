@@ -1,91 +1,128 @@
-﻿# Accessible 3D Editor
+﻿# CSG Studio — Accessible 3D Editor
 
-واجهة React وTypeScript باستخدام Vite وTailwind CSS.
-الواجهة باللغة الإنجليزية. الصفحة الرئيسية تعرض رؤية المشروع، وسير العمل، والوصول، وفكرة التطبيق المرافق، مع رسم SVG توضيحي للمجسّم.
-زر Open editor يفتح المحرّر الحالي الذي يحتوي على حقول العرض والارتفاع والعمق بالملم وملخّص الأبعاد ومعاينة حقيقية لصندوق باستخدام Three.js.
-المحرّر مقسّم إلى ثلاث مناطق على الشاشات الواسعة: Models ثم 3D viewport ثم Properties. على الشاشات الأصغر تظهر المناطق تحت بعضها.
-التصميم موحّد بألوان فاتحة مع أخضر داكن ولمسات lime. الهوم يستخدم مقدمة كبيرة ورسمًا توضيحيًا بارزًا، والمحرّر يعطي مساحة أكبر للمعاينة الداكنة ويعرض ملخّص الأبعاد في شريط تحتها.
-تحت المحرّر توجد واجهة Design chat محلية: تكتب طلبًا وتضغط Send request ليظهر في سجل الرسائل. الاتصال بـAI وتنفيذ الأوامر على المجسّم من خطوات لاحقة.
-زر Print preparation يفتح صفحة تجهيز الطباعة الأولية، التي تعرض المجسّم وأبعاده وحقلي Layer height وInfill density. ربط slicer ومعاينة الطبقات وتصدير G-code من خطوات لاحقة؛ أزرارها معطّلة مع توضيح السبب.
-التفاصيل الكاملة للمشروع في PROJECT_BRIEF.md.
+CSG Studio is a web-based 3D design and print preparation project. The current editor lets you change the dimensions of a box, inspect it in a Three.js viewport, and hear descriptions of the model and camera through a screen reader. Additional shapes, CSG operations, AI-assisted design, slicing, and G-code export are planned. See [the project brief](PROJECT_BRIEF.md) for the full scope.
 
-نستخدم Vite 7 وإضافة React 5 لأن سياسة Windows على هذا الجهاز منعت تحميل أداة البناء في Vite 8.
+The English interface is built with React, TypeScript, Vite, and Tailwind CSS. The home page introduces the workflow, accessibility features, and proposed companion app with a static SVG illustration. The editor uses a light layout with a dark green viewport and lime accents. On wide screens, **Models**, **3D viewport**, and **Properties** appear side by side. On smaller screens, the panels stack vertically.
 
-## التشغيل المحلي
+The project uses Vite 7 and version 5 of the Vite React plugin because the development machine's Windows policy blocked the Vite 8 build tool.
 
-من فولدر المشروع:
+## Local development
+
+Run these commands in PowerShell from the project root:
 
 ```powershell
 npm.cmd install
 npm.cmd run dev
 ```
 
-افتح الرابط الذي يظهر في الطرفية، ثم اضغط Open editor. القيم الابتدائية 50 للعرض و30 للارتفاع و20 للعمق.
-Box 01 محدّد افتراضيًا. اضغطه لإلغاء التحديد: تبقى المعاينة والأبعاد محفوظة وتتوقف حقول الخصائص عن التعديل. اضغطه مجددًا لتفعيل الحقول.
-يمكن تحديده وإلغاء تحديده بالكيبورد باستخدام Tab ثم Enter أو Space.
-تغيير العرض إلى 80 يجب أن يحدّث Model description إلى Box 01 is a rectangular box. Width: 80 millimeters. Height: 30 millimeters. Depth: 20 millimeters. ويغيّر نسب الصندوق في المعاينة.
-اسحب داخل المعاينة لتدوير الكاميرا حول الصندوق، واستخدم عجلة الماوس للتقريب والتبعيد. على شاشة لمس: اسحب بإصبع واحد للتدوير وبإصبعين للتقريب والتبعيد.
-أزرار Rotate left/right/up/down وZoom in/out تعمل أيضًا باستخدام Tab ثم Enter أو Space. كل ضغطة تدوير تغيّر الزاوية بمقدار 15 درجة.
-زر Reset view يعيد زاوية العرض الافتراضية ويضبط المسافة لتظهر كامل الأبعاد الحالية.
-قسم Last camera interaction يصف آخر تفاعل مع الكاميرا بالزاوية الأفقية والارتفاع وبعد الكاميرا عن مركز الصندوق. يبدأ الاتجاه الأمامي عند 0 درجة، واليمين عند 90، والخلف عند 180، واليسار عند 270. الارتفاع يُوصف فوق مركز الصندوق أو تحته. بعد الزر أو انتهاء السحب/التمرير ينتظر الوصف 300 ميلي ثانية ليجمع التفاعلات السريعة في تحديث واحد. التقريب إلى أرقام مقروءة يعني أن تفاعلًا لا يغيّر القيم المعروضة، كالوصول لحد التقريب، قد لا ينتج إعلانًا جديدًا.
-تغيير الأبعاد أو حجم النافذة يضبط مسافة الكاميرا مجددًا مع إبقاء زاوية العرض التي اخترتها. التقريب والتبعيد يغيّران المعاينة فقط، وتبقى أبعاد الصندوق بالملم كما هي.
-إذا لم تتوفر معاينة WebGL، تظهر رسالة وتتوقف أزرار الكاميرا عن العمل، وتبقى حقول الأبعاد متاحة.
-مسح أحد الحقول أو إدخال قيمة غير موجبة يُظهر تنبيهًا لإدخال أبعاد موجبة بدل المجسّم.
-ارجع إلى الصفحة الرئيسية وافتح المحرّر مجددًا للتحقق من بقاء القيم.
-صغّر عرض النافذة لتجربة ترتيب الأقسام على الموبايل. استخدم Tab للتأكد من وضوح إطار التركيز والوصول للأزرار والحقول. روابط The workspace وHow it works وAccessibility في الهوم تنقلك إلى أقسامها.
-لتجربة الشات: اكتب رسالة واضغط Send request. تظهر في السجل، يفرغ الحقل ويعود إليه التركيز. Enter داخل الحقل يضيف سطرًا جديدًا؛ بالكيبورد انتقل إلى الزر باستخدام Tab ثم اضغط Enter أو Space للإرسال. الرسالة الفارغة أو المسافات فقط لا تُرسل. سجل الرسائل محلي أثناء فتح المحرّر، ويُمسح عند الرجوع للهوم أو إعادة تحميل الصفحة.
-لتجربة الصفحة الجديدة: غيّر العرض إلى 80 ثم اضغط Print preparation؛ يجب أن تظهر نفس الأبعاد هناك. عدّل Layer height وInfill density، وارجع باستخدام Back to editor، ثم افتح الصفحة مجددًا للتحقق من بقاء إعداداتك. ارتفاع الطبقة يجب أن يكون موجبًا، ونسبة التعبئة بين 0 و100 شاملًا. جرّب حقلًا فارغًا أو صفرًا لارتفاع الطبقة و101 للتعبئة لترى التنبيه. القيمة 0% للتعبئة صالحة. القيم الابتدائية 0.2 mm و20% أمثلة للواجهة، وليست إعدادات معتمدة لطابعة. تُمسح الأبعاد والإعدادات عند إعادة تحميل الصفحة. الانتقال خارج المحرّر يمسح الشات المحلي.
-زر Print preparation يتعطّل عندما تكون أبعاد المجسّم فارغة أو غير موجبة. عند التنقّل بين الصفحات ينتقل التركيز إلى عنوان الصفحة الجديدة، ويمكن استخدام الروابط والأزرار والحقول بالكيبورد.
+Open the URL printed in the terminal and choose **Open editor**. Use **The workspace**, **How it works**, and **Accessibility** on the home page to jump to those sections.
 
-## فحص البناء
+To try the development-only **Check backend connection** button in Design chat, start the Express backend in a second terminal from the project root. The backend requires Node.js 24 or later.
+
+```powershell
+cd backend
+npm.cmd ci
+npm.cmd run dev
+```
+
+The browser requests `/api/health` through Vite, which forwards the request to Express. You can also [open the health endpoint directly](http://127.0.0.1:3000/api/health). A successful response is `{"status":"ok"}`.
+
+## Using the editor
+
+### Box dimensions and selection
+
+**Box 01** starts selected, with a width of 50 mm, a height of 30 mm, and a depth of 20 mm. Change the width to 80 to see the proportions change. **Model description** should read:
+
+> Box 01 is a rectangular box. Width: 80 millimeters. Height: 30 millimeters. Depth: 20 millimeters.
+
+Activate **Box 01** to toggle selection. Deselecting the box disables its property fields and preserves its dimensions and preview. Keyboard users can focus the button with Tab and activate it with Enter or Space.
+
+Each dimension must be a positive number. Clearing a field or entering zero or a negative value replaces the preview with guidance and disables **Print preparation**. Correcting all invalid fields restores both. Dimensions persist when you visit the home page and reopen the editor. Reloading the page restores the defaults.
+
+### Camera controls
+
+Drag to orbit and scroll to zoom. On a touchscreen, drag with one finger to orbit and pinch with two fingers to zoom. The rotation and zoom buttons also work with Tab and Enter or Space. Each rotation button moves the camera by 15 degrees. **Reset view** restores the default angle and fits the whole box in the viewport.
+
+**Last camera interaction** reports the horizontal angle, elevation, and distance from the center of the box. The horizontal reference angles are 0° for front, 90° for right, 180° for back, and 270° for left. Elevation describes whether the view is above, below, or level with the center. The description updates after a 300 ms pause to group rapid inputs. An interaction that leaves the displayed values unchanged, such as reaching a zoom limit, may produce no new announcement.
+
+Changing dimensions or resizing the window refits the camera while preserving the viewing angle. Zooming changes the camera distance and leaves the box dimensions intact. If WebGL is unavailable, a message appears, camera controls are disabled, and the dimension fields remain available.
+
+### Design chat
+
+Type a message and choose **Send request** to add it to the local conversation. The field clears and regains focus. Enter inserts a new line. To send with the keyboard, Tab to the button and press Enter or Space. Empty messages and whitespace-only messages cannot be sent. Leaving the editor or reloading the page clears the conversation. AI replies and commands that modify the model are planned.
+
+### Print preparation
+
+Change the width to 80 mm and open **Print preparation** to check that the preview and dimension summary use the same model. **Layer height** must be greater than zero. **Infill density** accepts values from 0% through 100%, inclusive. The defaults of 0.2 mm and 20% are example values for the interface. Printer profiles, slicing, layer preview, and G-code export are planned. Disabled controls explain their availability.
+
+Try clearing a field, setting layer height to zero, or entering 101 for infill. Then try 0% infill, which is valid. Change the settings, choose **Back to editor**, and reopen print preparation to check that the settings persist until the page is reloaded.
+
+## Running the production frontend with Docker
+
+On Windows, start [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) with Linux containers enabled. Once the engine is ready, open a new terminal and check:
+
+```powershell
+docker --version
+docker info
+```
+
+Build the image and run the container from the project root:
+
+```powershell
+docker build -t csg-studio .
+docker run --rm --name csg-studio -p 127.0.0.1:8080:80 csg-studio
+```
+
+Open [the local site](http://localhost:8080), edit the box dimensions, and open print preparation. Port 8080 on your machine maps to port 80 in the container. The terminal displays Nginx logs. To stop the container, use a second terminal:
+
+```powershell
+docker stop csg-studio
+```
+
+The `--rm` option removes the stopped container and keeps the image for reuse. If the container name is already in use, run `docker ps -a` to find it.
+
+The Dockerfile uses two stages. Node 24 installs dependencies with `npm ci` and runs `npm run build`. Nginx serves the resulting `dist` files, and Three.js renders the model in the user's browser. Copying the package manifests before the source lets Docker reuse the dependency layer after source-only changes. The `.dockerignore` file excludes local dependencies, build output, Git metadata, and local configuration from the build context.
+
+After changing the source, stop the container and repeat the build and run commands. For live updates during development, use `npm.cmd run dev`. Building and running the Docker image still needs verification on a machine with Docker available.
+
+## Production build
+
+From the project root, run:
 
 ```powershell
 npm.cmd run build
 ```
 
-يفحص TypeScript ثم ينشئ نسخة الإنتاج داخل dist.
+This checks the frontend with TypeScript and writes the production site to `dist`.
 
-## تجربة قارئ الشاشة
+## Screen reader testing
 
-قارئ الشاشة برنامج يعمل على جهاز المستخدم، مثل NVDA على Windows. نجهّز الموقع باستخدام HTML دلالي وتسميات الحقول والكيبورد ورسائل ARIA، ويقرأ قارئ الشاشة هذه المعلومات. لا نحتاج مكتبة نطق حتى يعمل هذا الدعم.
+The editor uses semantic HTML, labeled fields, keyboard controls, and ARIA status messages. The user's screen reader provides speech. **Model description** derives its text from the current dimensions. Its `role="status"` and `aria-atomic="true"` allow the complete updated description to be announced while focus stays in the field.
 
-في المحرّر توجد Model description تسمّي الصندوق وأبعاده ووحداتها بجمل واضحة. الفقرة تستخدم role="status" وaria-atomic="true" حتى يتمكن قارئ الشاشة من إعلان الوصف كاملًا عند تحديثه. هذا وصف نصي من الأبعاد الحالية، وليس وصفًا مولّدًا بالـAI.
+1. Start NVDA on Windows, open the site in a browser, and enter the editor. Use Tab and Shift+Tab to check the names, focus indicators, and operation of buttons and fields. Narrow the browser window to check the stacked layout.
+2. Change the width from 50 to 80. Listen for the new dimensions and check whether announcements repeat or interrupt typing.
+3. Clear the width, then try zero and a negative value. Check the inline error and return to the field with Shift+Tab to hear its description. Invalid fields use `aria-invalid` and reference their messages with `aria-describedby`. The model status lists the invalid dimensions and how to correct them. Try two errors at once and correct each with a positive value such as 0.5 or 80. Validation runs as you type, so a required-field message may appear briefly while replacing a value.
+4. Toggle **Box 01**, send a local chat message, and return home. Listen for the selection state, the addition to the chat log, and the new page heading. Focus moves to the heading when you change pages.
+5. Activate **Rotate left**, **Zoom in**, and **Reset view** with the keyboard. Listen for the angle and distance while focus stays on the button. Try several rapid presses, then drag or scroll. The announcement should describe the last interaction. Automatic refitting after dimension or window-size changes should preserve the last interaction description. Repeat in print preparation, which uses the same viewport.
+6. Use **Jump to** to reach **Properties**. Enter moves focus to the heading, then Tab reaches **Width** when the box is selected. Disabled fields are skipped when the box is deselected. Try **Design chat** to reach the **Start with your idea.** heading and then the message field. Check **Models** and **3D viewport** similarly. Target headings use `tabIndex={-1}` so they can receive focus through a link without adding extra Tab stops.
 
-للتجربة العملية:
+Manual NVDA checks have confirmed dimension updates, field errors, camera feedback, and section navigation on the development machine. A full keyboard and screen reader walkthrough across all three pages is still pending. Build and lint checks cover code quality. Screen reader behavior requires testing in a browser. [Download NVDA](https://www.nvaccess.org/download/) or consult the [NVDA User Guide](https://download.nvaccess.org/documentation/userGuide.html).
 
-1. شغّل NVDA، ثم افتح الموقع في المتصفح وافتح المحرّر.
-2. استخدم Tab وShift+Tab بين الأزرار والحقول، وتحقق من قراءة أسمائها وإمكانية استعمالها بالكيبورد.
-3. غيّر العرض من 50 إلى 80، وتحقق من سماع وصف الأبعاد الجديد دون انتقال التركيز إلى الوصف. قيّم أيضًا إن كان الإعلان متكررًا أو مزعجًا أثناء الكتابة.
-4. جرّب العرض فارغًا ثم صفرًا أو قيمة سالبة: تظهر رسالة محدّدة تحت الحقل ويصبح aria-invalid صحيحًا، مع ربط الرسالة بالحقل باستخدام aria-describedby. ملخّص Model description يعلن أسماء الأبعاد غير الصالحة وطريقة تصحيحها عبر منطقة الحالة الموجودة، دون إضافة منطقة إعلان لكل حقل. ابتعد بالتاب ثم ارجع للتحقق من قراءة رسالة الحقل عند التركيز عليه. جرّب خطأين معًا، ثم أعد قيمة موجبة مثل 0.5 أو 80؛ يجب أن تختفي رسالة كل حقل عند تصحيحه، وتعود المعاينة وزر Print preparation بعد تصحيح جميع الأبعاد. التحقق فوري، لذلك قد تظهر رسالة الحقل الفارغ مؤقتًا أثناء استبدال القيمة. تظل أبعاد المجسّم بحاجة لقيم موجبة حتى عند إلغاء تحديده.
-5. جرّب تحديد Box 01 وإلغاء تحديده، والعودة للهوم، وإرسال رسالة محلية بالشات؛ تحقق من قراءة حالة التحديد وعنوان الصفحة وإضافة الرسالة.
-6. انتقل لأزرار الكاميرا باستخدام Tab، وفعّل Rotate left ثم Zoom in ثم Reset view. تحقق من إعلان زاوية الكاميرا وبعدها بعد التفاعل وبقاء التركيز على الزر. يتغير العرض بينما تبقى أبعاد الصندوق نفسها.
-7. جرّب عدة ضغطات متتابعة، ثم السحب أو عجلة الماوس؛ يجب أن يعكس الوصف النتيجة الأخيرة بدل إعلان كل حركة. تغيير الأبعاد أو حجم النافذة يعيد ملاءمة الكاميرا تلقائيًا دون إضافة إعلان للكاميرا؛ يظل قسم Last camera interaction وصفًا لآخر تفاعل للمستخدم. جرّب ذلك أيضًا في Print preparation لأن المعاينة مشتركة.
+## Main files
 
-8. في أعلى مساحة العمل، انتقل بالتاب إلى روابط Jump to. فعّل Properties باستخدام Enter: يجب أن ينتقل التركيز إلى عنوان Properties، ثم يصل Tab إلى حقل Width عندما يكون Box 01 محدّدًا. جرّب Design chat كذلك؛ يُقرأ عنوان Start with your idea. ويصل Tab إلى حقل الرسالة. جرّب Models و3D viewport، وتحقق من قراءة عنوان كل قسم ومتابعة Tab إلى عناصره. العناوين تستخدم tabIndex={-1} لتستقبل التركيز عند الانتقال إليها دون إضافة توقفات في التنقّل العادي بالتاب. عند إلغاء تحديد الصندوق تتجاوز Tab حقول الأبعاد المعطّلة.
+Full pages live in `src/pages` and shared interface components in `src/components`. A future shared header, content area, and footer could live in `src/layouts`.
 
-أبلغ المستخدم عن نجاح تجربة إعلان تغيّر أبعاد الصندوق والتفاعل مع الكاميرا وروابط التنقّل بين الأقسام باستخدام قارئ الشاشة. رسائل أخطاء الأبعاد المرتبطة بكل حقل تحتاج تجربة فعلية بالكيبورد وقارئ الشاشة؛ الفحوص البرمجية وحدها لا تؤكد سلوك النطق في المتصفح.
-
-روابط التجربة: [تحميل NVDA](https://www.nvaccess.org/download/)، و[دليل الاستخدام](https://download.nvaccess.org/documentation/userGuide.html).
-
-دعم الوصول الحالي أساس أولي. نجاح build وlint لا يثبت جودة تجربة قارئ الشاشة؛ يجب إكمال تجربة NVDA فعلية وتسجيل نتائجها قبل اعتبارها متحقّقًا منها.
-
-## الملفات الأساسية
-
-الصفحات الكاملة داخل src/pages، والمكوّنات التي تستخدمها الصفحات داخل src/components. يبقى App.tsx لاختيار الصفحة ومشاركة الحالة، وmain.tsx لنقطة الدخول. عند استخراج غلاف مشترك للهيدر والمحتوى والفوتر يمكن وضعه داخل src/layouts في خطوة لاحقة.
-
-- src/App.tsx: يختار بين Home وEditor وPrint preparation ويحتفظ بحالة الأبعاد الثلاثة وإعدادات الطباعة باستخدام useState، وينقل التركيز إلى عنوان الصفحة عند التنقّل.
-- src/pages/EditorPage.tsx: قائمة المجسّمات والمعاينة وحقول الخصائص، وتحتفظ بحالة تحديد Box 01 محليًا. تستقبل الأبعاد ودوال تحديثها من App.
-- src/components/DesignChat.tsx: واجهة الشات وحالة حقل الكتابة وسجل الرسائل باستخدام useState، مع إعلان إضافات السجل لقارئ الشاشة وإرجاع التركيز للحقل بعد الإرسال. غير متصلة بـAI حاليًا.
-- src/pages/PrintPreparationPage.tsx: معاينة المجسّم وملخّص أبعاده وحقول إعدادات الطباعة مع التحقق منها. تستقبل الحالة ودوال تحديثها من App وتعيد استخدام BoxViewport؛ slicing وG-code غير مفعّلين بعد.
-- src/components/BoxViewport.tsx: مشهد Three.js وكاميرا وصندوق يتغيّر حجمه حسب الأبعاد، مع OrbitControls للتدوير والتقريب وأزرار تحكّم بالكيبورد، وتنظيف موارد الرسم عند إغلاق المحرّر.
-- src/pages/HomePage.tsx: أقسام الصفحة الرئيسية وروابطها وكلاسات Tailwind.
-- src/components/ModelPreview.tsx: رسم SVG توضيحي ثابت، لا يستخدم Three.js.
-- تنسيق الواجهة باستخدام Tailwind داخل className في مكوّنات الصفحات.
-- src/App.css: التنسيق السابق محفوظ كمرجع، وغير مستورد حاليًا.
-- src/index.css: التنسيق العام.
-- src/main.tsx: يربط مكوّن App بعنصر root في صفحة HTML.
-- index.html: الصفحة الأساسية ولغتها وعنوانها ونقطة الدخول.
-
-هذه المرحلة تحتوي على صفحة تعريفية ورسم SVG ثابت ومحرّر لصندوق ثلاثي الأبعاد مع تحكّم بالكاميرا وواجهة شات محلية وصفحة تجهيز طباعة أولية. إضافة أشكال أخرى وربط AI وعمليات CSG وslicer هي خطوات لاحقة.
-#   C S G - S t u d i o  
- 
+| File | Purpose |
+| --- | --- |
+| `index.html` | Sets the document language, page title, and application entry point. |
+| `src/main.tsx` | Mounts the React application into the HTML root element. |
+| `src/App.tsx` | Selects the page, manages shared dimension and print-setting state, and moves focus on navigation. |
+| `src/pages/HomePage.tsx` | Defines the home page sections, links, and layout. |
+| `src/pages/EditorPage.tsx` | Displays the model list, viewport, and property fields. Tracks box selection and receives dimensions and change handlers from App. |
+| `src/pages/PrintPreparationPage.tsx` | Reuses the viewport, displays dimensions, and validates print settings received from App. |
+| `src/components/BoxViewport.tsx` | Renders the Three.js scene, updates box dimensions, manages OrbitControls and keyboard controls, and releases rendering resources when the viewport closes. |
+| `src/components/ModelPreview.tsx` | Draws the static SVG illustration on the home page. |
+| `src/components/DesignChat.tsx` | Manages the draft and local message history, announces new messages, and restores focus after sending. |
+| `src/index.css` | Defines global styles. Components apply Tailwind utilities through `className`. |
+| `src/App.css` | Preserves earlier styles for reference. |
+| `backend/src/server.ts` | Starts the local Express server and handles the health check. |

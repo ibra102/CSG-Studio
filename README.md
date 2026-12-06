@@ -49,6 +49,10 @@ Changing dimensions or resizing the window refits the camera while preserving th
 
 ### Design chat
 
+With both development servers running, send **Describe my box**. Express recognizes this phrase (ignoring letter case and surrounding spaces) and adds `"action": "describeBox"` to its acknowledgment. The editor includes its model description from the time of submission in the conversation. If a dimension is invalid, the reply explains what to correct. Try changing the width and asking again to compare the two replies. This command uses a fixed rule.
+
+During local development, start both servers. **Send request** posts a JSON object with a `message` field to `/api/chat` through the Vite proxy. Express checks for nonblank text and returns `{"status":"received"}`. The editor adds the message to the conversation after confirmation and keeps the draft if delivery fails. The standalone production frontend uses the local conversation preview.
+
 Type a message and choose **Send request** to add it to the local conversation. The field clears and regains focus. Enter inserts a new line. To send with the keyboard, Tab to the button and press Enter or Space. Empty messages and whitespace-only messages cannot be sent. Leaving the editor or reloading the page clears the conversation. AI replies and commands that modify the model are planned.
 
 ### Print preparation

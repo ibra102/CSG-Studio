@@ -1,0 +1,17 @@
+node_modules
+backend
+dist
+dist-ssr
+coverage
+.git
+.vscode
+.idea
+.codex
+.agents
+.aws
+.env
+.env.*
+.npmrc
+*.local
+*.log
+*.tsbuildinfo

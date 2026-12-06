@@ -307,7 +307,7 @@ function EditorPage({
             </div>
           </section>
         </div>
-        <DesignChat />
+        <DesignChat modelDescription={modelDescription} />
       </main>
     </div>
   )

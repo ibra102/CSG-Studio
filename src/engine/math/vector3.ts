@@ -25,7 +25,7 @@ export function cross(a: Vector3D, b: Vector3D): Vector3D {
 }
 
 export function length(vector: Vector3D): number {
-  return Math.sqrt(dot(vector, vector));
+  return Math.hypot(vector[0], vector[1], vector[2]);
 }
 
 export function normalize(vector: Vector3D): Vector3D {
@@ -33,5 +33,5 @@ export function normalize(vector: Vector3D): Vector3D {
   if (vectorLength === 0) {
     return [0, 0, 0];
   }
-  return scale(vector, 1 / vectorLength);
+  return [vector[0] / vectorLength, vector[1] / vectorLength, vector[2] / vectorLength];
 }

@@ -91,6 +91,17 @@ test("cuboid generation rejects invalid dimensions", () => {
   }
 });
 
+test("cube areas and normals remain accurate over widely different scales", () => {
+  for (const size of [1e-155, 1e-100, 1e100]) {
+    const mesh = cube(size);
+    const expectedArea = 6 * size ** 2;
+    const relativeError = Math.abs(meshSurfaceArea(mesh) / expectedArea - 1);
+    assertEqual(relativeError < 1e-12, true, `Relative surface area error for side ${size}`);
+    assertEqual(calculateTriangleNormal(mesh, 0), [0, 0, -1], `Face normal for side ${size}`);
+    assertEqual(validateMesh(mesh), [], `Validation issues for side ${size}`);
+  }
+});
+
 test("reversing winding flips a triangle normal and leaves the input intact", () => {
   const mesh = cube();
   const originalTriangle = mesh.triangles[0];

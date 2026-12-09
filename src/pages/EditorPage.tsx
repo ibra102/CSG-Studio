@@ -307,7 +307,7 @@ function EditorPage({
             </div>
           </section>
         </div>
-        <DesignChat modelDescription={modelDescription} />
+        <DesignChat modelDescription={modelDescription} onWidthChange={isBoxSelected ? onWidthChange : undefined} />
       </main>
     </div>
   )

@@ -49,6 +49,8 @@ Changing dimensions or resizing the window refits the camera while preserving th
 
 ### Design chat
 
+In development, select **Box 01** and send **Set box width to 80 mm**. Express returns a structured width command, and the editor updates the same width state used by the Properties field. Positive decimals are supported. For an invalid width such as zero, the conversation shows a correction hint and the box keeps its previous dimensions.
+
 With both development servers running, send **Describe my box**. Express recognizes this phrase (ignoring letter case and surrounding spaces) and adds `"action": "describeBox"` to its acknowledgment. The editor includes its model description from the time of submission in the conversation. If a dimension is invalid, the reply explains what to correct. Try changing the width and asking again to compare the two replies. This command uses a fixed rule.
 
 During local development, start both servers. **Send request** posts a JSON object with a `message` field to `/api/chat` through the Vite proxy. Express checks for nonblank text and returns `{"status":"received"}`. The editor adds the message to the conversation after confirmation and keeps the draft if delivery fails. The standalone production frontend uses the local conversation preview.

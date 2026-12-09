@@ -1,4 +1,5 @@
 import express from 'express'
+import { interpretDesignRequest } from './interpretDesignRequest.ts'
 
 const app = express()
 const port = 3000
@@ -14,12 +15,8 @@ app.post('/api/chat', express.json(), (request, response) => {
     return
   }
 
-  if (message.trim().toLowerCase() === 'describe my box') {
-    response.json({ status: 'received', action: 'describeBox' })
-    return
-  }
-
-  response.json({ status: 'received' })
+  const result = interpretDesignRequest(message)
+  response.json(result)
 })
 
 app.listen(port, '127.0.0.1', (error) => {

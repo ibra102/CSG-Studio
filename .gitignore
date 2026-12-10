@@ -8,6 +8,10 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+/backend/data/
+/backend/.env
+/backend/.env.*
+!/backend/.env.example
 dist
 dist-ssr
 *.local

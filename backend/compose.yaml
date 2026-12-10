@@ -1,0 +1,15 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-csg_studio}
+      MYSQL_USER: ${MYSQL_USER:-csg_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in backend/.env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - accounts:/var/lib/mysql
+      - ./sql/001-users.sql:/docker-entrypoint-initdb.d/001-users.sql:ro
+volumes:
+  accounts:

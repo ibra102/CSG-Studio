@@ -8,6 +8,34 @@ The project uses Vite 7 and version 5 of the Vite React plugin because the devel
 
 ## Local development
 
+### MySQL for accounts
+
+The Express signup endpoint stores accounts in MySQL 8.4. To start a local database with Docker Desktop (Linux containers), open PowerShell in the project root:
+
+```powershell
+cd backend
+Copy-Item .env.example .env
+```
+
+On first setup, open `.env` and set `MYSQL_PASSWORD` to a private password for the application database user. Keep this file on your own machine. From the same directory run:
+
+```powershell
+docker compose up -d db
+docker compose logs db
+npm.cmd ci
+npm.cmd run dev
+```
+
+Wait for MySQL to accept connections on port 3306 before testing signup. On the first start with an empty volume, MySQL creates the configured database and application user, then runs `sql/001-users.sql`. The named volume keeps accounts across container restarts. Initialization settings apply to a new volume. After changing backend environment settings, restart Express.
+
+For an existing MySQL server, create the database and application user using your administrator account, run `backend/sql/001-users.sql` in the chosen database, grant the application user SELECT and INSERT on its users table, and set the matching `MYSQL_*` values in `backend/.env`.
+
+If your existing users table predates account names, run `backend/sql/upgrade-users-add-names.sql` once in that database. Existing accounts keep their data and can have empty name columns until their owners supply names. New installations already include the columns.
+
+Send a JSON body with `firstName`, `lastName`, `email`, and `password` (15–128 characters) to `POST /api/auth/signup`. Both names are required and accept up to 100 characters each. Expect 201 for a new account, 409 for a duplicate email, and 400 for invalid input. A 503 means the backend could not store the account. Check the MySQL service, credentials and table. The existing health endpoint checks Express itself.
+
+### Frontend
+
 Run these commands in PowerShell from the project root:
 
 ```powershell
@@ -48,6 +76,8 @@ Drag to orbit and scroll to zoom. On a touchscreen, drag with one finger to orbi
 Changing dimensions or resizing the window refits the camera while preserving the viewing angle. Zooming changes the camera distance and leaves the box dimensions intact. If WebGL is unavailable, a message appears, camera controls are disabled, and the dimension fields remain available.
 
 ### Design chat
+
+In development, select **Box 01** and send **Set box width to 80 mm**. Express returns a structured width command, and the editor updates the same width state used by the Properties field. Positive decimals are supported. For an invalid width such as zero, the conversation shows a correction hint and the box keeps its previous dimensions.
 
 With both development servers running, send **Describe my box**. Express recognizes this phrase (ignoring letter case and surrounding spaces) and adds `"action": "describeBox"` to its acknowledgment. The editor includes its model description from the time of submission in the conversation. If a dimension is invalid, the reply explains what to correct. Try changing the width and asking again to compare the two replies. This command uses a fixed rule.
 

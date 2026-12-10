@@ -6,7 +6,12 @@ type ChatMessage = {
   modelReply?: string
 }
 
-function DesignChat({ modelDescription }: { modelDescription: string }) {
+type DesignChatProps = {
+  modelDescription: string
+  onWidthChange?: (width: number) => void
+}
+
+function DesignChat({ modelDescription, onWidthChange }: DesignChatProps) {
   const [draft, setDraft] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
@@ -48,6 +53,19 @@ function DesignChat({ modelDescription }: { modelDescription: string }) {
         }
         if (result.action === 'describeBox') {
           modelReply = modelDescription
+        } else if (result.action === 'setBoxWidth') {
+          const width = result.width
+          if (typeof width !== 'number' || !Number.isFinite(width) || width <= 0) {
+            throw new Error('Invalid width in server response')
+          }
+          if (onWidthChange) {
+            onWidthChange(width)
+            modelReply = `Box 01 width set to ${width} millimeters.`
+          } else {
+            modelReply = 'Select Box 01 in Models and send the request again.'
+          }
+        } else if (typeof result.hint === 'string') {
+          modelReply = result.hint
         }
         setSendStatus('received')
       } catch {
@@ -69,10 +87,9 @@ function DesignChat({ modelDescription }: { modelDescription: string }) {
           <h2 id="design-chat-title" tabIndex={-1} className="text-2xl font-semibold tracking-tight sm:text-3xl">Start with your idea.</h2>
           <p id="design-chat-help" className="mt-4 max-w-md text-sm leading-relaxed text-stone-600">
             {import.meta.env.DEV
-              ? 'Send a design request to the local server to confirm delivery.'
+              ? 'Try “Describe my box” or “Set box width to 80 mm”.'
               : 'This is a local chat preview. Your requests appear in the conversation.'}
             {' '}
-            AI responses and model commands will be connected in a later step.
           </p>
           <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-stone-500" />AI not connected
@@ -113,7 +130,7 @@ function DesignChat({ modelDescription }: { modelDescription: string }) {
                   <p className="text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{message.text}</p>
                   {message.modelReply && (
                     <div className="mt-3 border-t border-stone-200 pt-3">
-                      <p className="mb-2 text-xs font-semibold text-lime-900">Model description</p>
+                      <p className="mb-2 text-xs font-semibold text-lime-900">Editor</p>
                       <p className="text-sm leading-relaxed">{message.modelReply}</p>
                     </div>
                   )}

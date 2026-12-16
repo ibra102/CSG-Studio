@@ -14,6 +14,13 @@ export type {
 } from "./mesh/types.ts";
 
 export { add, cross, dot, length, normalize, scale, subtract } from "./math/vector3.ts";
+export {
+  MAX_ABSOLUTE_COORDINATE,
+  MAX_PRIMITIVE_DIMENSION,
+  MAX_RADIAL_SEGMENTS,
+  MAX_SPHERE_TRIANGLES,
+  MIN_PRIMITIVE_DIMENSION,
+} from "./math/tolerance.ts";
 export { triangulateFaces, triangulateQuad } from "./mesh/triangulation.ts";
 export {
   calculateFaceNormals,
@@ -26,10 +33,28 @@ export {
 export {
   countEdgeUsage,
   edgeKey,
+  getBoundaryEdges,
+  getConnectedComponents,
+  getEdgeIncidence,
+  getInconsistentWindingEdges,
+  getNonManifoldEdges,
+  getNonManifoldVertices,
+  getTriangleAdjacency,
   getTriangleEdges,
+  getVertexAdjacency,
+  getVertexTriangleIncidence,
   hasClosedEdgeConnectivity,
+  hasConsistentWinding,
 } from "./mesh/topology.ts";
-export { eulerCharacteristic, meshSurfaceArea, triangleArea } from "./mesh/measurements.ts";
+export type { EdgeIncidence, EdgeUse } from "./mesh/topology.ts";
+export type { BoundingBox } from "./mesh/measurements.ts";
+export {
+  eulerCharacteristic,
+  getBoundingBox,
+  meshSignedVolume,
+  meshSurfaceArea,
+  triangleArea,
+} from "./mesh/measurements.ts";
 export { validateMesh } from "./mesh/validation.ts";
 export { cone } from "./primitives/cone.ts";
 export { generateCuboidFaces, generateCuboidVertices, validateDimensions } from "./primitives/cuboid.ts";
@@ -59,7 +84,11 @@ export type CuboidOptions = {
 
 export function cuboid(widthOrOptions: number | CuboidOptions = 2, height = 2, depth = 2): TriangleMesh {
   if (typeof widthOrOptions === "object") {
-    return createCuboid(widthOrOptions.width ?? 2, widthOrOptions.height ?? 2, widthOrOptions.depth ?? 2);
+    if (widthOrOptions === null) {
+      throw new RangeError("Cuboid requires a width or an options object.");
+    }
+    const { width = 2, height: optionHeight = 2, depth: optionDepth = 2 } = widthOrOptions;
+    return createCuboid(width, optionHeight, optionDepth);
   }
 
   return createCuboid(widthOrOptions, height, depth);
@@ -91,8 +120,8 @@ export function pyramid(
     if (baseSidesOrOptions === null) {
       throw new RangeError("Pyramid requires a base side count or an options object.");
     }
-    const { baseSides, radius, height } = baseSidesOrOptions;
-    return createPyramid(baseSides ?? 4, radius ?? 1, height ?? 2);
+    const { baseSides = 4, radius = 1, height = 2 } = baseSidesOrOptions;
+    return createPyramid(baseSides, radius, height);
   }
   return createPyramid(baseSidesOrOptions, radius, height);
 }
@@ -105,8 +134,11 @@ export function sphere(
   heightSegments?: number,
 ): TriangleMesh {
   if (typeof radiusOrOptions === "object") {
-    const options = radiusOrOptions;
-    return createSphere(options.radius ?? 1, options.widthSegments ?? 16, options.heightSegments ?? 8);
+    if (radiusOrOptions === null) {
+      throw new RangeError("Sphere requires a radius or an options object.");
+    }
+    const { radius = 1, widthSegments = 16, heightSegments = 8 } = radiusOrOptions;
+    return createSphere(radius, widthSegments, heightSegments);
   }
   return createSphere(radiusOrOptions, widthSegments, heightSegments);
 }

@@ -174,7 +174,9 @@ test("adding a duplicate triangle creates three non-manifold edges", () => {
 
   assertEqual(hasClosedEdgeConnectivity(mesh), false, "Closed edge connectivity");
   assertEqual(validateMesh(mesh).map((issue) => issue.code), [
+    "DUPLICATE_TRIANGLE",
     "NON_MANIFOLD_EDGE", "NON_MANIFOLD_EDGE", "NON_MANIFOLD_EDGE",
+    "NON_MANIFOLD_VERTEX", "NON_MANIFOLD_VERTEX", "NON_MANIFOLD_VERTEX",
   ], "Validation codes");
 });
 

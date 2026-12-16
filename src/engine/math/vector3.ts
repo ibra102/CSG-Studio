@@ -1,37 +1,49 @@
 import type { Point3D, Vector3D } from "../mesh/types.ts";
+import { hasFiniteCoordinates, requireFinite } from "./tolerance.ts";
+
+function finiteVector(x: number, y: number, z: number): Vector3D {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+    throw new RangeError("Vector result must have finite coordinates.");
+  }
+  return [x, y, z];
+}
 
 export function add(a: Point3D, b: Point3D): Point3D {
-  return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  return finiteVector(a[0] + b[0], a[1] + b[1], a[2] + b[2]);
 }
 
 export function subtract(a: Point3D, b: Point3D): Vector3D {
-  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  return finiteVector(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
 export function scale(vector: Vector3D, amount: number): Vector3D {
-  return [vector[0] * amount, vector[1] * amount, vector[2] * amount];
+  return finiteVector(vector[0] * amount, vector[1] * amount, vector[2] * amount);
 }
 
 export function dot(a: Vector3D, b: Vector3D): number {
-  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  return requireFinite(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], "Dot product");
 }
 
 export function cross(a: Vector3D, b: Vector3D): Vector3D {
-  return [
+  return finiteVector(
     a[1] * b[2] - a[2] * b[1],
     a[2] * b[0] - a[0] * b[2],
     a[0] * b[1] - a[1] * b[0],
-  ];
+  );
 }
 
 export function length(vector: Vector3D): number {
-  return Math.hypot(vector[0], vector[1], vector[2]);
+  return requireFinite(Math.hypot(vector[0], vector[1], vector[2]), "Vector length");
 }
 
 export function normalize(vector: Vector3D): Vector3D {
-  const vectorLength = length(vector);
-  if (vectorLength === 0) {
-    return [0, 0, 0];
+  if (!hasFiniteCoordinates(vector)) {
+    throw new RangeError("Cannot normalize a vector with non-finite coordinates.");
   }
-  return [vector[0] / vectorLength, vector[1] / vectorLength, vector[2] / vectorLength];
+  const [x, y, z] = vector;
+  const largest = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
+  if (largest === 0) return [0, 0, 0];
+
+  const scaled: Vector3D = [x / largest, y / largest, z / largest];
+  return scale(scaled, 1 / length(scaled));
 }

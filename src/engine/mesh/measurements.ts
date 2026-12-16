@@ -1,18 +1,32 @@
-import { cross, length, subtract } from "../math/vector3.ts";
-import { getTriangleVertices } from "./normals.ts";
-import { countEdgeUsage } from "./topology.ts";
-import type { TriangleMesh } from "./types.ts";
+import { requireFinite, requireSupportedCoordinates } from "../math/tolerance.ts";
+import { cross, dot, length, subtract } from "../math/vector3.ts";
+import { getSupportedTriangleVertices } from "./normals.ts";
+import { countEdgeUsage, getConnectedComponents } from "./topology.ts";
+import type { TriangleMesh, Vector3D } from "./types.ts";
+
+export type BoundingBox = {
+  min: Vector3D;
+  max: Vector3D;
+};
+
+/** Bounds include every stored vertex. A mesh with no vertices has no bounds. */
+export function getBoundingBox(mesh: TriangleMesh): BoundingBox | null {
+  if (mesh.vertices.length === 0) return null;
+  const min: Vector3D = [Infinity, Infinity, Infinity];
+  const max: Vector3D = [-Infinity, -Infinity, -Infinity];
+  for (const point of mesh.vertices) {
+    requireSupportedCoordinates(point);
+    for (let axis = 0; axis < 3; axis += 1) {
+      min[axis] = Math.min(min[axis], point[axis]);
+      max[axis] = Math.max(max[axis], point[axis]);
+    }
+  }
+  return { min, max };
+}
 
 export function triangleArea(mesh: TriangleMesh, triangleIndex: number): number {
-  const triangle = mesh.triangles[triangleIndex];
-  if (!triangle) {
-    throw new RangeError(`Triangle index ${triangleIndex} does not exist.`);
-  }
-
-  const [a, b, c] = getTriangleVertices(mesh, triangle);
-  const ab = subtract(b, a);
-  const ac = subtract(c, a);
-  return length(cross(ab, ac)) / 2;
+  const [a, b, c] = getSupportedTriangleVertices(mesh, triangleIndex);
+  return length(cross(subtract(b, a), subtract(c, a))) / 2;
 }
 
 export function meshSurfaceArea(mesh: TriangleMesh): number {
@@ -20,7 +34,38 @@ export function meshSurfaceArea(mesh: TriangleMesh): number {
   for (let triangleIndex = 0; triangleIndex < mesh.triangles.length; triangleIndex += 1) {
     area += triangleArea(mesh, triangleIndex);
   }
-  return area;
+  return requireFinite(area, "Mesh surface area");
+}
+
+/**
+ * Sum oriented tetrahedra about a local reference on each edge-connected component.
+ * The result represents solid volume only for closed, appropriately oriented surfaces.
+ */
+export function meshSignedVolume(mesh: TriangleMesh): number {
+  // Check the referenced data before constructing connectivity for the integral.
+  for (const triangleIndex of mesh.triangles.keys()) {
+    getSupportedTriangleVertices(mesh, triangleIndex);
+  }
+
+  let sum = 0;
+  let correction = 0;
+  for (const component of getConnectedComponents(mesh)) {
+    const reference = mesh.vertices[mesh.triangles[component[0]][0]];
+    for (const triangleIndex of component) {
+      const [a, b, c] = mesh.triangles[triangleIndex];
+      const point = mesh.vertices[a];
+      const ar = subtract(point, reference);
+      // The determinant is unchanged when its first vector is subtracted from the other two.
+      const ab = subtract(mesh.vertices[b], point);
+      const ac = subtract(mesh.vertices[c], point);
+      const term = dot(ar, cross(ab, ac));
+      // Neumaier summation retains low-order contributions despite cancellation.
+      const next = sum + term;
+      correction += Math.abs(sum) >= Math.abs(term) ? (sum - next) + term : (term - next) + sum;
+      sum = next;
+    }
+  }
+  return requireFinite((sum + correction) / 6, "Mesh signed volume");
 }
 
 export function eulerCharacteristic(mesh: TriangleMesh): number {

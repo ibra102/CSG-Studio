@@ -1,19 +1,22 @@
+import { MAX_SPHERE_TRIANGLES, requirePrimitiveDimension, requireSegmentCount } from "../math/tolerance.ts";
 import { triangulateQuad } from "../mesh/triangulation.ts";
 import type { Point3D, Triangle, TriangleMesh } from "../mesh/types.ts";
 
 export function validateSphereDimensions(radius: number, widthSegments: number, heightSegments: number): void {
-  if (!Number.isFinite(radius) || radius <= 0) {
-    throw new RangeError("Sphere radius must be finite and greater than zero.");
-  }
-  if (!Number.isInteger(widthSegments) || widthSegments < 3) {
-    throw new RangeError("Sphere widthSegments must be an integer greater than or equal to 3.");
-  }
-  if (!Number.isInteger(heightSegments) || heightSegments < 2) {
-    throw new RangeError("Sphere heightSegments must be an integer greater than or equal to 2.");
+  requirePrimitiveDimension(radius, "Sphere radius");
+  validateSphereSegments(widthSegments, heightSegments);
+}
+
+function validateSphereSegments(widthSegments: number, heightSegments: number): void {
+  requireSegmentCount(widthSegments, 3, "Sphere widthSegments");
+  requireSegmentCount(heightSegments, 2, "Sphere heightSegments");
+  if (2 * widthSegments * (heightSegments - 1) > MAX_SPHERE_TRIANGLES) {
+    throw new RangeError(`Sphere tessellation exceeds the ${MAX_SPHERE_TRIANGLES} triangle limit.`);
   }
 }
 
 export function generateSphereVertices(radius: number, widthSegments: number, heightSegments: number): Point3D[] {
+  validateSphereDimensions(radius, widthSegments, heightSegments);
   const vertices: Point3D[] = [[0, radius, 0]];
   for (let row = 1; row < heightSegments; row += 1) {
     const phi = (row / heightSegments) * Math.PI;
@@ -34,6 +37,7 @@ function getSphereRingVertexIndex(row: number, column: number, widthSegments: nu
 }
 
 export function generateSphereTriangles(widthSegments: number, heightSegments: number): Triangle[] {
+  validateSphereSegments(widthSegments, heightSegments);
   const triangles: Triangle[] = [];
   const northPoleIndex = 0;
   const lastRing = heightSegments - 1;
@@ -64,7 +68,6 @@ export function generateSphereTriangles(widthSegments: number, heightSegments: n
 }
 
 export function sphere(radius: number = 1, widthSegments: number = 16, heightSegments: number = 8): TriangleMesh {
-  validateSphereDimensions(radius, widthSegments, heightSegments);
   const vertices = generateSphereVertices(radius, widthSegments, heightSegments);
   const triangles = generateSphereTriangles(widthSegments, heightSegments);
   return { vertices, triangles };

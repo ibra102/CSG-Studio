@@ -1,19 +1,15 @@
+import { requirePrimitiveDimension, requireSegmentCount } from "../math/tolerance.ts";
 import { triangulateQuad } from "../mesh/triangulation.ts";
 import type { Point3D, Triangle, TriangleMesh } from "../mesh/types.ts";
 
 export function validateCylinderDimensions(radius: number, height: number, radialSegments: number): void {
-  if (!Number.isFinite(radius) || radius <= 0) {
-    throw new RangeError("Cylinder radius must be finite and greater than zero.");
-  }
-  if (!Number.isFinite(height) || height <= 0) {
-    throw new RangeError("Cylinder height must be finite and greater than zero.");
-  }
-  if (!Number.isInteger(radialSegments) || radialSegments < 3) {
-    throw new RangeError("Cylinder radialSegments must be an integer greater than or equal to 3.");
-  }
+  requirePrimitiveDimension(radius, "Cylinder radius");
+  requirePrimitiveDimension(height, "Cylinder height");
+  requireSegmentCount(radialSegments, 3, "Cylinder radialSegments");
 }
 
 export function generateCylinderVertices(radius: number, height: number, radialSegments: number): Point3D[] {
+  validateCylinderDimensions(radius, height, radialSegments);
   const vertices: Point3D[] = [];
   const halfHeight = height / 2;
 
@@ -34,6 +30,7 @@ export function generateCylinderVertices(radius: number, height: number, radialS
 }
 
 export function generateCylinderSideTriangles(radialSegments: number): Triangle[] {
+  requireSegmentCount(radialSegments, 3, "Cylinder radialSegments");
   const triangles: Triangle[] = [];
   for (let i = 0; i < radialSegments; i += 1) {
     const next = (i + 1) % radialSegments;
@@ -47,6 +44,7 @@ export function generateCylinderSideTriangles(radialSegments: number): Triangle[
 }
 
 export function generateCylinderBottomTriangles(radialSegments: number): Triangle[] {
+  requireSegmentCount(radialSegments, 3, "Cylinder radialSegments");
   const triangles: Triangle[] = [];
   const bottomCenterIndex = 2 * radialSegments;
   for (let i = 0; i < radialSegments; i += 1) {
@@ -57,6 +55,7 @@ export function generateCylinderBottomTriangles(radialSegments: number): Triangl
 }
 
 export function generateCylinderTopTriangles(radialSegments: number): Triangle[] {
+  requireSegmentCount(radialSegments, 3, "Cylinder radialSegments");
   const triangles: Triangle[] = [];
   const topCenterIndex = 2 * radialSegments + 1;
   for (let i = 0; i < radialSegments; i += 1) {
@@ -67,7 +66,6 @@ export function generateCylinderTopTriangles(radialSegments: number): Triangle[]
 }
 
 export function cylinder(radius: number = 1, height: number = 2, radialSegments: number = 16): TriangleMesh {
-  validateCylinderDimensions(radius, height, radialSegments);
   const vertices = generateCylinderVertices(radius, height, radialSegments);
   const sides = generateCylinderSideTriangles(radialSegments);
   const bottom = generateCylinderBottomTriangles(radialSegments);

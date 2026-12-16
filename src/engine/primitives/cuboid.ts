@@ -1,15 +1,15 @@
+import { requirePrimitiveDimension } from "../math/tolerance.ts";
 import { triangulateFaces } from "../mesh/triangulation.ts";
 import type { Point3D, Quad, TriangleMesh } from "../mesh/types.ts";
 
 export function validateDimensions(width: number, height: number, depth: number): void {
   for (const [name, dimension] of Object.entries({ width, height, depth })) {
-    if (!Number.isFinite(dimension) || dimension <= 0) {
-      throw new RangeError(`Cuboid ${name} must be finite and greater than zero.`);
-    }
+    requirePrimitiveDimension(dimension, `Cuboid ${name}`);
   }
 }
 
 export function generateCuboidVertices(width: number, height: number, depth: number): Point3D[] {
+  validateDimensions(width, height, depth);
   const x = width / 2;
   const y = height / 2;
   const z = depth / 2;
@@ -38,7 +38,6 @@ export function generateCuboidFaces(): Quad[] {
 }
 
 export function cuboid(width: number = 2, height: number = 2, depth: number = 2): TriangleMesh {
-  validateDimensions(width, height, depth);
   const vertices = generateCuboidVertices(width, height, depth);
   const faces = generateCuboidFaces();
   const triangles = triangulateFaces(faces);

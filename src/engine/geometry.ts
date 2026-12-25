@@ -3,6 +3,10 @@ import { pyramid as createPyramid } from "./primitives/pyramid.ts";
 import { sphere as createSphere } from "./primitives/sphere.ts";
 import type { TriangleMesh } from "./mesh/types.ts";
 
+export { difference, intersection, union } from "./csg/boolean.ts";
+export { CsgBooleanError } from "./csg/budget.ts";
+export type { BooleanErrorCode, BooleanOptions } from "./csg/budget.ts";
+
 export type {
   Edge,
   MeshValidationIssue,

@@ -4,6 +4,8 @@ import type { Dyadic } from "./dyadic.ts";
 import { exactCross, exactDifference, exactDot } from "./predicates.ts";
 import type { ExactVector } from "./predicates.ts";
 import { requireSupportedCoordinates } from "./tolerance.ts";
+import { integerCoefficients } from "./homogeneous.ts";
+import type { ExactPlane } from "./homogeneous.ts";
 
 export type Plane = Readonly<{ anchor: Readonly<Point3D>; normal: Readonly<Point3D> }>;
 export type PlaneSide = "FRONT" | "BACK" | "ON_PLANE";
@@ -21,6 +23,18 @@ type PlaneData = {
 };
 
 const planes = new WeakMap<Plane, PlaneData>();
+const equations = new WeakMap<Plane, ExactPlane>();
+
+export function exactPlaneEquation(plane: Plane): ExactPlane {
+  const cached = equations.get(plane);
+  if (cached) return cached;
+  const normal = planeData(plane).normal;
+  const anchor = plane.anchor;
+  const equation = integerCoefficients(normal[0], normal[1], normal[2], negate(exactDot(normal,
+    [dyadic(anchor[0]), dyadic(anchor[1]), dyadic(anchor[2])])));
+  equations.set(plane, equation);
+  return equation;
+}
 
 function planeData(plane: Plane): PlaneData {
   const data = planes.get(plane);

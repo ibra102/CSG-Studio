@@ -170,3 +170,5 @@ const volume = meshSignedVolume(drilled); // approximately 5.228141418
 ```
 
 Run the engine regressions with `npm test` on a Node runtime with built-in TypeScript type stripping. The test and build commands were exercised with Node 24.
+
+The Phase 7 scene, worker, renderer, and interactive benchmarks are documented in [Application Design](APPLICATION_DESIGN.md).

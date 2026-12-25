@@ -1,11 +1,10 @@
-import BoxViewport from '../components/BoxViewport'
+import SceneViewport from '../components/SceneViewport'
+import type { SceneSnapshot } from '../cad/types'
 
 type NumericValue = number | ''
 
 type PrintPreparationPageProps = {
-  boxWidth: NumericValue
-  boxHeight: NumericValue
-  boxDepth: NumericValue
+  scene: SceneSnapshot
   layerHeight: NumericValue
   infillDensity: NumericValue
   onLayerHeightChange: (value: NumericValue) => void
@@ -16,19 +15,14 @@ type PrintPreparationPageProps = {
 const settingInputClassName = 'w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 font-mono text-xl tabular-nums transition-colors hover:border-stone-400 focus:border-lime-700 focus:bg-white aria-invalid:border-red-600'
 
 function PrintPreparationPage({
-  boxWidth,
-  boxHeight,
-  boxDepth,
+  scene,
   layerHeight,
   infillDensity,
   onLayerHeightChange,
   onInfillDensityChange,
   onBackToEditor,
 }: PrintPreparationPageProps) {
-  const hasValidDimensions =
-    boxWidth !== '' && boxHeight !== '' && boxDepth !== '' &&
-    Number.isFinite(boxWidth) && Number.isFinite(boxHeight) && Number.isFinite(boxDepth) &&
-    boxWidth > 0 && boxHeight > 0 && boxDepth > 0
+  const visible = scene.objects.filter(model => model.visible && model.preview.kind === 'ready')
 
   const hasValidLayerHeight = layerHeight !== '' && Number.isFinite(layerHeight) && layerHeight > 0
   const hasValidInfillDensity =
@@ -79,34 +73,17 @@ function PrintPreparationPage({
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#c8f17b]" />
                 <h2 id="print-model-title" className="text-sm font-medium">Model preview</h2>
               </div>
-              <span className="rounded-md border border-white/15 px-2 py-1 font-mono text-[10px] text-stone-300">Box 01 / mm</span>
+              <span className="rounded-md border border-white/15 px-2 py-1 font-mono text-[10px] text-stone-300">Scene / mm</span>
             </div>
             <div className="px-4 pt-2 pb-5 sm:px-5">
-              {hasValidDimensions ? (
-                <BoxViewport boxWidth={boxWidth} boxHeight={boxHeight} boxDepth={boxDepth} />
-              ) : (
-                <div className="flex h-[320px] items-center justify-center px-5 sm:h-[420px] xl:h-[440px] 2xl:h-[500px]">
-                  <p className="max-w-xs text-center text-sm leading-relaxed text-stone-300">Return to the editor and enter three positive dimensions to preview your model.</p>
-                </div>
-              )}
-              <p className="mt-4 text-xs leading-relaxed text-stone-300">Drag to orbit, scroll to zoom, or use the camera buttons. Change model dimensions in the editor.</p>
+              <SceneViewport snapshot={scene} />
+              <p className="mt-4 text-xs leading-relaxed text-stone-300">Drag to orbit, scroll to zoom, or use the camera buttons. Edit models in the workspace.</p>
             </div>
             <div className="border-t border-white/10 bg-[#1d2c22] px-5 py-4">
-              <h3 className="sr-only">Model dimensions</h3>
-              <dl className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-3">
-                <div>
-                  <dt className="mb-1 text-stone-400">Width</dt>
-                  <dd className="break-all font-mono text-[#d7f6ab]">{boxWidth === '' ? 'Not set' : `${boxWidth} mm`}</dd>
-                </div>
-                <div>
-                  <dt className="mb-1 text-stone-400">Height</dt>
-                  <dd className="break-all font-mono text-[#d7f6ab]">{boxHeight === '' ? 'Not set' : `${boxHeight} mm`}</dd>
-                </div>
-                <div>
-                  <dt className="mb-1 text-stone-400">Depth</dt>
-                  <dd className="break-all font-mono text-[#d7f6ab]">{boxDepth === '' ? 'Not set' : `${boxDepth} mm`}</dd>
-                </div>
-              </dl>
+              <h3 className="sr-only">Visible models</h3>
+              <ul className="space-y-1 text-xs text-[#d7f6ab]">
+                {visible.map(model => <li key={model.id}>{model.name} · {model.triangles} triangles</li>)}
+              </ul>
             </div>
           </section>
 

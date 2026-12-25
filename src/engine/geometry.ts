@@ -8,12 +8,18 @@ export type {
   MeshValidationIssue,
   Point3D,
   Quad,
+  ReadonlyTriangleMesh,
   Triangle,
   TriangleMesh,
   Vector3D,
 } from "./mesh/types.ts";
 
-export { add, cross, dot, length, normalize, scale, subtract } from "./math/vector3.ts";
+export { add, arePointsNear, cross, dot, length, normalize, pointDistance, scale, subtract } from "./math/vector3.ts";
+export type { AffineTransform, Matrix3 } from "./math/affine.ts";
+export {
+  composeTransforms, identityTransform, rotationX, rotationY, rotationZ, scaleTransform,
+  transformPoint, translationTransform,
+} from "./math/affine.ts";
 export {
   MAX_ABSOLUTE_COORDINATE,
   MAX_PRIMITIVE_DIMENSION,
@@ -56,6 +62,8 @@ export {
   triangleArea,
 } from "./mesh/measurements.ts";
 export { validateMesh } from "./mesh/validation.ts";
+export type { RotationAxis } from "./mesh/transform.ts";
+export { rotateMesh, scaleMesh, transformMesh, translateMesh } from "./mesh/transform.ts";
 export { cone } from "./primitives/cone.ts";
 export { generateCuboidFaces, generateCuboidVertices, validateDimensions } from "./primitives/cuboid.ts";
 export {

@@ -21,12 +21,12 @@ export function hasFiniteCoordinates(point: unknown): point is Vector3D {
     Number.isFinite(point[0]) && Number.isFinite(point[1]) && Number.isFinite(point[2]);
 }
 
-export function hasSupportedCoordinates([x, y, z]: Vector3D): boolean {
+export function hasSupportedCoordinates([x, y, z]: Readonly<Vector3D>): boolean {
   return Math.abs(x) <= MAX_ABSOLUTE_COORDINATE && Math.abs(y) <= MAX_ABSOLUTE_COORDINATE &&
     Math.abs(z) <= MAX_ABSOLUTE_COORDINATE;
 }
 
-export function requireSupportedCoordinates(point: Vector3D): void {
+export function requireSupportedCoordinates(point: Readonly<Vector3D>): void {
   if (!hasFiniteCoordinates(point) || !hasSupportedCoordinates(point)) {
     throw new RangeError(`Vertex coordinates must be finite with magnitude at most ${MAX_ABSOLUTE_COORDINATE}.`);
   }

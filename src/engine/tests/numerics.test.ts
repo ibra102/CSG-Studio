@@ -1,13 +1,13 @@
 import {
-  add, calculateTriangleNormal, cone, cross, cube, cuboid, cylinder, dot,
+  add, arePointsNear, calculateTriangleNormal, cone, cross, cube, cuboid, cylinder, dot,
   generateCuboidVertices, generateCylinderBottomTriangles, generateCylinderSideTriangles,
   generateCylinderTopTriangles, generateCylinderVertices, generatePyramidBaseTriangles,
   generatePyramidBaseVertices, generatePyramidSideTriangles, generatePyramidVertices,
   generateSphereTriangles, generateSphereVertices, getBoundingBox, length,
-  meshSignedVolume, meshSurfaceArea, normalize, pyramid, scale, sphere, subtract,
+  meshSignedVolume, meshSurfaceArea, normalize, pointDistance, pyramid, scale, sphere, subtract,
   triangleArea, validateMesh, MAX_PRIMITIVE_DIMENSION, MIN_PRIMITIVE_DIMENSION, MAX_RADIAL_SEGMENTS,
 } from "../geometry.ts";
-import type { TriangleMesh } from "../geometry.ts";
+import type { Triangle, TriangleMesh } from "../geometry.ts";
 
 function check(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
@@ -136,4 +136,52 @@ test("overflow in geometry calculations is reported for finite coordinates", () 
     "An overflowing cross product must be reported.");
   assertRangeError(() => triangleArea(mesh, 0), "overflowing triangle area");
   assertRangeError(() => calculateTriangleNormal(mesh, 0), "overflowing triangle normal");
+});
+
+test("degeneracy is invariant under all six permutations of each spatial triangle", () => {
+  const permutations: Triangle[] = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1], [2, 1, 0], [1, 0, 2]];
+  const cases: { name: string; vertices: TriangleMesh["vertices"]; degenerate: boolean }[] = [
+    { name: "audit fixture", vertices: [[0, 0, 0], [1, 1, 0], [1, 1 + Number.EPSILON, 0]], degenerate: true },
+    { name: "thin with resolved cross", vertices: [[0, 0, 0], [1, 1, 0], [0, 1e-100, 0]], degenerate: false },
+    { name: "exactly collinear", vertices: [[0, 0, 0], [1, 1, 1], [2, 2, 2]], degenerate: true },
+    { name: "area underflows", vertices: [[0, 0, 0], [1e-200, 0, 0], [0, 1e-200, 0]], degenerate: true },
+  ];
+  for (const { name, vertices, degenerate } of cases) {
+    for (const triangle of permutations) {
+      const issues = validateMesh({ vertices, triangles: [triangle] });
+      check(issues.some(issue => issue.code === "DEGENERATE_TRIANGLE") === degenerate,
+        `${name} has unexpected degeneracy for ${triangle.join(",")}.`);
+    }
+  }
+});
+
+test("invalid top-level mesh containers return a structured issue", () => {
+  for (const input of [
+    undefined, null, true, 7, "mesh", [], {}, { vertices: [] }, { triangles: [] },
+    { vertices: {}, triangles: [] }, { vertices: [], triangles: null },
+    { vertices: new Float64Array(), triangles: [] },
+  ]) {
+    const issues = validateMesh(input);
+    check(issues.length === 1 && issues[0].code === "INVALID_MESH_CONTAINER",
+      "A malformed mesh container must yield a single container issue.");
+    check(issues[0].vertexIndex === undefined && issues[0].triangleIndex === undefined,
+      "Container issues have no entry index.");
+  }
+  check(validateMesh({ vertices: [], triangles: [] }).length === 0, "The empty mesh is a valid container.");
+  check(validateMesh({ vertices: [null], triangles: [] })[0].code === "NON_FINITE_VERTEX_COORDINATE",
+    "Malformed entries inside supported containers still get entry-specific diagnostics.");
+});
+
+test("distance and proximity use a caller-supplied inclusive tolerance in model units", () => {
+  check(pointDistance([1, 2, 3], [4, 6, 3]) === 5, "Distance is the Euclidean norm.");
+  check(arePointsNear([1, 2, 3], [4, 6, 3], 5), "The tolerance boundary is inclusive.");
+  check(!arePointsNear([1, 2, 3], [4, 6, 3], 4.99), "Distance outside tolerance fails.");
+  check(arePointsNear([1, 2, 3], [1, 2, 3], 0), "Zero tolerance accepts equal positions.");
+  check(!arePointsNear([0, 0, 0], [Number.MIN_VALUE, 0, 0], 0), "Zero tolerance preserves subnormal distances.");
+  check(pointDistance([-1e100, 0, 0], [1e100, 0, 0]) === 2e100, "Opposite coordinate bounds.");
+  for (const tolerance of [-1, NaN, Infinity, -Infinity]) {
+    assertRangeError(() => arePointsNear([0, 0, 0], [1, 0, 0], tolerance), "invalid distance tolerance");
+  }
+  assertRangeError(() => pointDistance([NaN, 0, 0], [1, 0, 0]), "non-finite point");
+  assertRangeError(() => arePointsNear([1e101, 0, 0], [1, 0, 0], 1e101), "unsupported point");
 });

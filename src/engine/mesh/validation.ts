@@ -1,8 +1,8 @@
 import { hasFiniteCoordinates, hasSupportedCoordinates } from "../math/tolerance.ts";
-import { cross, length, subtract } from "../math/vector3.ts";
-import { hasValidVertexIndices, isDegenerateCrossProduct } from "./normals.ts";
+import { hasValidVertexIndices, isDegenerateTriangle } from "./normals.ts";
 import { getEdgeIncidence, getNonManifoldVertices, getVertexTriangleIncidence } from "./topology.ts";
 import type { EdgeIncidence } from "./topology.ts";
+import { hasMeshArrays } from "./types.ts";
 import type { MeshValidationIssue, TriangleMesh } from "./types.ts";
 
 function validateEdge({ edge, incidents }: EdgeIncidence): MeshValidationIssue | undefined {
@@ -33,18 +33,24 @@ function validateEdge({ edge, incidents }: EdgeIncidence): MeshValidationIssue |
   }
 }
 
-export function validateMesh(mesh: TriangleMesh): MeshValidationIssue[] {
+export function validateMesh(mesh: unknown): MeshValidationIssue[] {
+  if (!hasMeshArrays(mesh)) {
+    return [{ code: "INVALID_MESH_CONTAINER", message: "Mesh must contain vertex and triangle arrays." }];
+  }
+
   const issues: MeshValidationIssue[] = [];
-  const nonFiniteVertices = new Set<number>();
+  const topologyMesh: TriangleMesh = { vertices: new Array(mesh.vertices.length), triangles: [] };
   for (const [vertexIndex, point] of mesh.vertices.entries()) {
     if (!hasFiniteCoordinates(point)) {
-      nonFiniteVertices.add(vertexIndex);
       issues.push({
         code: "NON_FINITE_VERTEX_COORDINATE",
         message: `Vertex ${vertexIndex} must have exactly three finite coordinates.`,
         vertexIndex,
       });
-    } else if (!hasSupportedCoordinates(point)) {
+      continue;
+    }
+    topologyMesh.vertices[vertexIndex] = point;
+    if (!hasSupportedCoordinates(point)) {
       issues.push({
         code: "UNSUPPORTED_VERTEX_COORDINATE",
         message: `Vertex ${vertexIndex} exceeds the supported coordinate range.`,
@@ -76,6 +82,7 @@ export function validateMesh(mesh: TriangleMesh): MeshValidationIssue[] {
     }
 
     topologyTriangles.add(triangleIndex);
+    topologyMesh.triangles[triangleIndex] = triangle;
     const key = [a, b, c].sort((x, y) => x - y).join(",");
     const first = firstTriangleByVertices.get(key);
     if (first === undefined) {
@@ -89,13 +96,12 @@ export function validateMesh(mesh: TriangleMesh): MeshValidationIssue[] {
       });
     }
 
-    if (triangle.some(index => nonFiniteVertices.has(index))) continue;
+    const firstPoint = topologyMesh.vertices[a];
+    const secondPoint = topologyMesh.vertices[b];
+    const thirdPoint = topologyMesh.vertices[c];
+    if (!firstPoint || !secondPoint || !thirdPoint) continue;
     try {
-      const ab = subtract(mesh.vertices[b], mesh.vertices[a]);
-      const ac = subtract(mesh.vertices[c], mesh.vertices[a]);
-      const perpendicular = cross(ab, ac);
-      const area = length(perpendicular) / 2;
-      if (area === 0 || isDegenerateCrossProduct(ab, ac, perpendicular)) {
+      if (isDegenerateTriangle(firstPoint, secondPoint, thirdPoint)) {
         issues.push({
           code: "DEGENERATE_TRIANGLE",
           message: `Triangle ${triangleIndex} has zero or numerically unresolved area.`,
@@ -112,14 +118,14 @@ export function validateMesh(mesh: TriangleMesh): MeshValidationIssue[] {
     }
   }
 
-  const edges = getEdgeIncidence(mesh, topologyTriangles);
+  const edges = getEdgeIncidence(topologyMesh, topologyTriangles);
   for (const incidence of edges.values()) {
     const issue = validateEdge(incidence);
     if (issue) issues.push(issue);
   }
 
-  const vertexIncidence = getVertexTriangleIncidence(mesh, topologyTriangles);
-  for (const vertexIndex of getNonManifoldVertices(mesh, vertexIncidence)) {
+  const vertexIncidence = getVertexTriangleIncidence(topologyMesh, topologyTriangles);
+  for (const vertexIndex of getNonManifoldVertices(topologyMesh, vertexIncidence)) {
     issues.push({
       code: "NON_MANIFOLD_VERTEX",
       message: `Triangles around vertex ${vertexIndex} must form one cycle or one boundary path.`,

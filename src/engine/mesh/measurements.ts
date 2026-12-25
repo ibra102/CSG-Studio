@@ -2,12 +2,21 @@ import { requireFinite, requireSupportedCoordinates } from "../math/tolerance.ts
 import { cross, dot, length, subtract } from "../math/vector3.ts";
 import { getSupportedTriangleVertices } from "./normals.ts";
 import { countEdgeUsage, getConnectedComponents } from "./topology.ts";
-import type { TriangleMesh, Vector3D } from "./types.ts";
+import type { Point3D, TriangleMesh, Vector3D } from "./types.ts";
 
 export type BoundingBox = {
   min: Vector3D;
   max: Vector3D;
 };
+
+export function boundingBoxesOverlap(a: BoundingBox | null, b: BoundingBox | null): boolean {
+  return a !== null && b !== null && a.min.every((min, i) => min <= b.max[i] && b.min[i] <= a.max[i]);
+}
+
+export function boundingBoxContainsPoint(box: BoundingBox | null, point: Readonly<Point3D>): boolean {
+  requireSupportedCoordinates(point);
+  return box !== null && box.min.every((min, i) => min <= point[i] && point[i] <= box.max[i]);
+}
 
 /** Bounds include every stored vertex. A mesh with no vertices has no bounds. */
 export function getBoundingBox(mesh: TriangleMesh): BoundingBox | null {

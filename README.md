@@ -20,13 +20,14 @@ Copy-Item .env.example .env
 On first setup, open `.env` and set `MYSQL_PASSWORD` to a private password for the application database user. Keep this file on your own machine. From the same directory run:
 
 ```powershell
-docker compose up -d db
-docker compose logs db
+docker compose up -d --wait db
+New-Item -ItemType Directory -Force data
+docker compose cp db:/var/lib/mysql/ca.pem data/mysql-ca.pem
 npm.cmd ci
 npm.cmd run dev
 ```
 
-Wait for MySQL to accept connections on port 3306 before testing signup. On the first start with an empty volume, MySQL creates the configured database and application user, then runs `sql/001-users.sql`. The named volume keeps accounts across container restarts. Initialization settings apply to a new volume. After changing backend environment settings, restart Express.
+Docker exposes MySQL on `127.0.0.1:3307` and keeps accounts in the `accounts` volume. On first start with an empty volume, MySQL creates the database and application user and runs `sql/001-users.sql`. The backend uses the local CA certificate from that volume to verify the encrypted connection. Copy the certificate again if you replace the volume. For subsequent runs, start Docker Desktop, then run `docker compose up -d --wait db` and `npm.cmd run dev` from `backend`. Restart Express after changing its environment settings.
 
 For an existing MySQL server, create the database and application user using your administrator account, run `backend/sql/001-users.sql` in the chosen database, grant the application user SELECT and INSERT on its users table, and set the matching `MYSQL_*` values in `backend/.env`.
 

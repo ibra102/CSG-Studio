@@ -3,17 +3,34 @@ import { pyramid as createPyramid } from "./primitives/pyramid.ts";
 import { sphere as createSphere } from "./primitives/sphere.ts";
 import type { TriangleMesh } from "./mesh/types.ts";
 
+export { difference, intersection, union } from "./csg/boolean.ts";
+export { CsgBooleanError } from "./csg/budget.ts";
+export type { BooleanErrorCode, BooleanOptions } from "./csg/budget.ts";
+
 export type {
   Edge,
   MeshValidationIssue,
   Point3D,
   Quad,
+  ReadonlyTriangleMesh,
   Triangle,
   TriangleMesh,
   Vector3D,
 } from "./mesh/types.ts";
 
-export { add, cross, dot, length, normalize, scale, subtract } from "./math/vector3.ts";
+export { add, arePointsNear, cross, dot, length, normalize, pointDistance, scale, subtract } from "./math/vector3.ts";
+export type { Sign } from "./math/dyadic.ts";
+export type { Point2D } from "./math/predicates.ts";
+export { orient2D, orient3D } from "./math/predicates.ts";
+export type { Plane, PlaneSide, SegmentPlaneIntersection } from "./math/plane.ts";
+export { classifyPointToPlane, intersectSegmentPlane, planeFromPoints, reversePlane, signedPlaneDistance } from "./math/plane.ts";
+export type { ConvexPolygon, PolygonSplit, PolygonSplitContext, PolygonVertex } from "./mesh/polygon.ts";
+export { createConvexPolygon, createPolygonSplitContext, createPolygonVertex, splitConvexPolygon } from "./mesh/polygon.ts";
+export type { AffineTransform, Matrix3 } from "./math/affine.ts";
+export {
+  composeTransforms, identityTransform, rotationX, rotationY, rotationZ, scaleTransform,
+  transformPoint, translationTransform,
+} from "./math/affine.ts";
 export {
   MAX_ABSOLUTE_COORDINATE,
   MAX_PRIMITIVE_DIMENSION,
@@ -49,6 +66,8 @@ export {
 export type { EdgeIncidence, EdgeUse } from "./mesh/topology.ts";
 export type { BoundingBox } from "./mesh/measurements.ts";
 export {
+  boundingBoxContainsPoint,
+  boundingBoxesOverlap,
   eulerCharacteristic,
   getBoundingBox,
   meshSignedVolume,
@@ -56,6 +75,8 @@ export {
   triangleArea,
 } from "./mesh/measurements.ts";
 export { validateMesh } from "./mesh/validation.ts";
+export type { RotationAxis } from "./mesh/transform.ts";
+export { rotateMesh, scaleMesh, transformMesh, translateMesh } from "./mesh/transform.ts";
 export { cone } from "./primitives/cone.ts";
 export { generateCuboidFaces, generateCuboidVertices, validateDimensions } from "./primitives/cuboid.ts";
 export {

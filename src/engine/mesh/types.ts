@@ -9,8 +9,22 @@ export type TriangleMesh = {
   triangles: Triangle[];
 };
 
+export type ReadonlyTriangleMesh = {
+  readonly vertices: readonly Readonly<Point3D>[];
+  readonly triangles: readonly Readonly<Triangle>[];
+};
+
+export function hasMeshArrays(
+  value: unknown,
+): value is { readonly vertices: readonly unknown[]; readonly triangles: readonly unknown[] } {
+  return typeof value === "object" && value !== null && !Array.isArray(value) &&
+    "vertices" in value && Array.isArray(value.vertices) &&
+    "triangles" in value && Array.isArray(value.triangles);
+}
+
 export type MeshValidationIssue = {
   code:
+    | "INVALID_MESH_CONTAINER"
     | "NON_FINITE_VERTEX_COORDINATE"
     | "UNSUPPORTED_VERTEX_COORDINATE"
     | "INVALID_VERTEX_INDEX"

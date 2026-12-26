@@ -7,11 +7,10 @@ type ChatMessage = {
 }
 
 type DesignChatProps = {
-  modelDescription: string
-  onWidthChange?: (width: number) => void
+  onBoxRequest: (width?: number) => Promise<string>
 }
 
-function DesignChat({ modelDescription, onWidthChange }: DesignChatProps) {
+function DesignChat({ onBoxRequest }: DesignChatProps) {
   const [draft, setDraft] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const inputRef = useRef<HTMLTextAreaElement | null>(null)
@@ -52,18 +51,13 @@ function DesignChat({ modelDescription, onWidthChange }: DesignChatProps) {
           throw new Error('Request was not acknowledged')
         }
         if (result.action === 'describeBox') {
-          modelReply = modelDescription
+          modelReply = await onBoxRequest()
         } else if (result.action === 'setBoxWidth') {
           const width = result.width
           if (typeof width !== 'number' || !Number.isFinite(width) || width <= 0) {
             throw new Error('Invalid width in server response')
           }
-          if (onWidthChange) {
-            onWidthChange(width)
-            modelReply = `Box 01 width set to ${width} millimeters.`
-          } else {
-            modelReply = 'Select Box 01 in Models and send the request again.'
-          }
+          modelReply = await onBoxRequest(width)
         } else if (typeof result.hint === 'string') {
           modelReply = result.hint
         }

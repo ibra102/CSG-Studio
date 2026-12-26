@@ -1,8 +1,11 @@
 import { crossComponentTolerance, requireSupportedCoordinates } from "../math/tolerance.ts";
-import { cross, normalize, subtract } from "../math/vector3.ts";
+import { cross, length, normalize, subtract } from "../math/vector3.ts";
 import type { Point3D, Triangle, TriangleMesh, Vector3D } from "./types.ts";
 
-export function hasValidVertexIndices(mesh: TriangleMesh, triangle: Triangle): boolean {
+export function hasValidVertexIndices(
+  mesh: { readonly vertices: readonly unknown[] },
+  triangle: unknown,
+): triangle is Triangle {
   if (!Array.isArray(triangle) || triangle.length !== 3) return false;
   const [a, b, c] = triangle;
   return [a, b, c].every((index) =>
@@ -36,8 +39,22 @@ export function getSupportedTriangleVertices(
   return points;
 }
 
-/** Validate the cross product against an area-valued cancellation bound on each axis. */
-export function isDegenerateCrossProduct(ab: Vector3D, ac: Vector3D, perpendicular: Vector3D): boolean {
+export function comparePointCoordinates(a: Readonly<Point3D>, b: Readonly<Point3D>): number {
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+}
+
+/** Use the same corner order for the area and cancellation checks under all permutations. */
+export function isDegenerateTriangle(
+  first: Readonly<Point3D>,
+  second: Readonly<Point3D>,
+  third: Readonly<Point3D>,
+): boolean {
+  const [a, b, c] = [first, second, third].sort(comparePointCoordinates);
+  const ab = subtract(b, a);
+  const ac = subtract(c, a);
+  const perpendicular = cross(ab, ac);
+  if (length(perpendicular) / 2 === 0) return true;
+
   return (
     Math.abs(perpendicular[0]) <= crossComponentTolerance(ab[1] * ac[2], ab[2] * ac[1]) &&
     Math.abs(perpendicular[1]) <= crossComponentTolerance(ab[2] * ac[0], ab[0] * ac[2]) &&

@@ -1,9 +1,10 @@
-﻿import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import HomePage from './pages/HomePage'
 import AccountPage, { type Account } from './pages/AccountPage'
 import EditorPage from './pages/EditorPage'
 import PrintPreparationPage from './pages/PrintPreparationPage'
+import { CadClient } from './cad/client'
 
 type Page = 'home' | 'editor' | 'print' | 'signin' | 'signup'
 
@@ -17,9 +18,8 @@ const pageHeadingIds: Record<Page, string> = {
 
 function App() {
   const [page, setPage] = useState<Page>('home')
-  const [boxWidth, setBoxWidth] = useState<number | ''>(50)
-  const [boxHeight, setBoxHeight] = useState<number | ''>(30)
-  const [boxDepth, setBoxDepth] = useState<number | ''>(20)
+  const [client] = useState(() => new CadClient())
+  const view = useSyncExternalStore(client.subscribe, client.getView)
   const [layerHeight, setLayerHeight] = useState<number | ''>(0.2)
   const [infillDensity, setInfillDensity] = useState<number | ''>(20)
   const previousPage = useRef(page)
@@ -55,6 +55,8 @@ function App() {
     }
   }
 
+  useEffect(() => () => client.close(), [client])
+
   useEffect(() => {
     if (previousPage.current === page) return
 
@@ -70,7 +72,10 @@ function App() {
         accountName={user ? [user.firstName, user.lastName].filter(Boolean).join(' ') || user.email : null}
         accountFeedback={accountFeedback}
         onSignOut={signOut}
-        onStartDesign={() => setPage('editor')}
+        onStartDesign={() => {
+          setPage('editor')
+          if (!client.getView().scene.objects.length) void client.dispatch({ type: 'inspect' })
+        }}
         onSignIn={() => setPage('signin')}
         onSignUp={() => setPage('signup')}
       />
@@ -97,9 +102,7 @@ function App() {
   if (page === 'print') {
     return (
       <PrintPreparationPage
-        boxWidth={boxWidth}
-        boxHeight={boxHeight}
-        boxDepth={boxDepth}
+        scene={view.scene}
         layerHeight={layerHeight}
         infillDensity={infillDensity}
         onLayerHeightChange={setLayerHeight}
@@ -111,13 +114,12 @@ function App() {
 
   return (
     <EditorPage
-      boxWidth={boxWidth}
-      boxHeight={boxHeight}
-      boxDepth={boxDepth}
-      onWidthChange={setBoxWidth}
-      onHeightChange={setBoxHeight}
-      onDepthChange={setBoxDepth}
-      onBackToHome={() => setPage('home')}
+      client={client}
+      view={view}
+      onBackToHome={() => {
+        client.cancel()
+        setPage('home')
+      }}
       onOpenPrintPreparation={() => setPage('print')}
     />
   )

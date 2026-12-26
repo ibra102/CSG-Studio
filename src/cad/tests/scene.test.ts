@@ -1,0 +1,147 @@
+import { CadScene } from "../scene.ts";
+import { primitiveDefaults } from "../settings.ts";
+import { buildRenderMesh } from "../render-mesh.ts";
+import { displayGeometry } from "../../components/display-geometry.ts";
+import { cube, reverseTriangleWinding } from "../../engine/geometry.ts";
+import type { CadCommand, CadOutcome, ObjectId } from "../types.ts";
+
+function check(condition: unknown, message: string): asserts condition {
+  if (!condition) throw new Error(message);
+}
+
+function equal(actual: unknown, expected: unknown): void {
+  check(JSON.stringify(actual) === JSON.stringify(expected), `Expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}.`);
+}
+
+function pass(outcome: CadOutcome): Extract<CadOutcome, { ok: true }> {
+  check(outcome.ok, outcome.ok ? "" : outcome.message);
+  return outcome;
+}
+
+function send(scene: CadScene, command: CadCommand) {
+  return pass(scene.execute(command));
+}
+
+function test(name: string, run: () => void): void {
+  run();
+  console.log(`PASS ${name}`);
+}
+
+function addCube(scene: CadScene): ObjectId {
+  return send(scene, { type: "create", primitive: { kind: "cube", size: 2 }, unit: "mm" }).createdId!;
+}
+
+test("CAD commands create all six engine primitives with stable IDs and indexed previews", () => {
+  const scene = new CadScene(false);
+  const counts = [12, 12, 64, 32, 48, 8];
+  Object.values(primitiveDefaults).forEach((primitive, i) => {
+    const result = send(scene, { type: "create", unit: "mm", primitive });
+    equal(result.createdId, `object-${i + 1}`);
+    const object = result.scene.objects.find(model => model.id === result.createdId)!;
+    equal(object.triangles, counts[i]);
+    check(object.volume > 0 && object.preview.kind === "ready", "An outward solid must produce an indexed preview.");
+    equal(object.preview.indices.length, counts[i] * 3);
+  });
+});
+
+test("display conversion preserves indices, coordinate placement and winding and rejects invalid meshes", () => {
+  const mesh = cube();
+  mesh.vertices.forEach(point => { point[0] += 100_000; });
+  const preview = buildRenderMesh(mesh);
+  check(preview.kind === "ready", "Expected visible indexed preview.");
+  equal(preview.origin, [100_000, 0, 0]);
+  equal(Array.from(preview.indices), mesh.triangles.flat());
+  const geometry = displayGeometry(preview);
+  equal(geometry.getIndex()?.count, 36);
+  equal(geometry.getAttribute("normal").count, 8);
+  equal(geometry.getAttribute("position").getX(0) + preview.origin[0], mesh.vertices[0][0]);
+  geometry.dispose();
+  const reflectedWinding = buildRenderMesh({ ...mesh, triangles: mesh.triangles.map(reverseTriangleWinding) });
+  check(reflectedWinding.kind === "ready", "Display accepts either input winding.");
+  equal(Array.from(reflectedWinding.indices.slice(0, 3)), reverseTriangleWinding(mesh.triangles[0]));
+  equal(buildRenderMesh({ vertices: [], triangles: [] }), { kind: "empty" });
+  equal(buildRenderMesh({ vertices: mesh.vertices, triangles: [[0, 1, 1_000]] }).kind, "invalid");
+  equal(buildRenderMesh({ vertices: [[NaN, 0, 0]], triangles: [[0, 0, 0]] }).kind, "invalid");
+});
+
+test("geometry transforms are baked once, while rename and visibility retain geometry revision", () => {
+  const scene = new CadScene(false);
+  const id = addCube(scene);
+  const initial = send(scene, { type: "inspect" }).scene.objects[0];
+  const moved = send(scene, { type: "translate", id, offset: [4, 0, -2], unit: "mm" }).scene.objects[0];
+  check(moved.preview.kind === "ready", "Moved preview");
+  equal(moved.preview.origin, [4, 0, -2]);
+  equal(moved.preview.bounds, { min: [3, -1, -3], max: [5, 1, -1] });
+  const scaled = send(scene, { type: "scale", id, factors: [-2, 1, 1] }).scene.objects[0];
+  equal(scaled.volume, 16);
+  const rotated = send(scene, { type: "rotate", id, axis: "z", angle: 90, unit: "deg" }).scene.objects[0];
+  check(rotated.preview.kind === "ready" && rotated.revision !== initial.revision, "Geometry revision advances.");
+  const actual = [...rotated.preview.bounds.min, ...rotated.preview.bounds.max];
+  check([3, -2, -3, 5, 2, -1].every((value, i) => Math.abs(value - actual[i]) < 1e-12), "Rotated bounds match within trigonometric rounding.");
+  const renamed = send(scene, { type: "rename", id, name: " New name " }).scene.objects[0];
+  equal([renamed.id, renamed.name, renamed.revision], [id, "New name", rotated.revision]);
+  equal(send(scene, { type: "visibility", id, visible: false }).scene.objects[0].visible, false);
+  equal(send(scene, { type: "delete", id }).scene.objects.length, 0);
+  equal(send(scene, { type: "undo" }).scene.objects[0].id, id);
+  equal(send(scene, { type: "redo" }).scene.objects.length, 0);
+  check(addCube(scene) !== id, "IDs are never recycled by history.");
+});
+
+test("operand order is explicit and Boolean history restores visibility and selection", () => {
+  const scene = new CadScene(false);
+  const a = addCube(scene);
+  const b = addCube(scene);
+  send(scene, { type: "translate", id: b, offset: [1, 0, 0], unit: "mm" });
+  send(scene, { type: "select", ids: [a, b] });
+  const result = send(scene, { type: "boolean", operation: "difference", a, b });
+  const left = result.scene.objects.at(-1)!;
+  check(left.preview.kind === "ready", "Left remainder is displayed.");
+  equal(left.preview.bounds.max[0], 0);
+  equal(result.scene.objects.map(object => object.visible), [false, false, true]);
+  equal(result.scene.selection, [left.id]);
+  const undone = send(scene, { type: "undo" }).scene;
+  equal(undone.selection, [a, b]);
+  equal(undone.objects.map(object => object.visible), [true, true]);
+  equal(send(scene, { type: "redo" }).scene.objects.at(-1)?.id, left.id);
+  send(scene, { type: "undo" });
+  send(scene, { type: "select", ids: [b, a] });
+  const right = send(scene, { type: "boolean", operation: "difference", a: b, b: a }).scene.objects.at(-1)!;
+  check(right.preview.kind === "ready", "Right remainder is displayed.");
+  equal(right.preview.bounds.min[0], 1);
+  equal(right.volume, 4);
+});
+
+test("the command layer runs the analytical demonstrations and creates editable empty results", () => {
+  const scene = new CadScene();
+  const cubes = send(scene, { type: "demo", demo: "cubes" });
+  equal(cubes.scene.objects.filter(model => model.visible).map(model => model.volume), [12000, 4000, 4000]);
+  const drill = send(scene, { type: "demo", demo: "drilled" });
+  const two = send(scene, { type: "demo", demo: "two-holes" });
+  const moved = send(scene, { type: "translate", id: two.createdId!, offset: [0, 2, 0], unit: "mm" });
+  check(Math.abs(drill.scene.objects.at(-1)!.volume - 5228.141417748734) < 1e-8 &&
+    Math.abs(moved.scene.objects.at(-1)!.volume - 6981.76623509137) < 1e-8, "Analytical bore volumes.");
+  check(send(scene, { type: "demo", demo: "mixed" }).scene.objects.at(-1)!.volume < 8000, "Tilted cut removes volume.");
+  const empty = send(scene, { type: "demo", demo: "empty" });
+  equal(empty.scene.objects.at(-1)?.preview.kind, "empty");
+  const visible = send(scene, { type: "delete", id: empty.createdId! });
+  check(!visible.scene.objects.some(model => model.id === empty.createdId), "Empty result can be removed.");
+});
+
+test("failed geometry, non-finite parameters and resource exhaustion leave the scene and history untouched", () => {
+  const scene = new CadScene(false);
+  const setup = send(scene, { type: "demo", demo: "failure" }).scene;
+  const [a, b] = setup.selection;
+  const failed = scene.execute({ type: "boolean", operation: "union", a, b });
+  check(!failed.ok && failed.code === "UNSUPPORTED_TOPOLOGY", "Touching edges must have a distinct editing error.");
+  equal(send(scene, { type: "inspect" }).scene, setup);
+  const nonfinite = scene.execute({ type: "translate", id: a, offset: [NaN, 0, 0], unit: "mm" });
+  check(!nonfinite.ok && nonfinite.code === "INVALID_COMMAND", "Reject invalid vectors.");
+  equal(send(scene, { type: "inspect" }).scene, setup);
+  const high = send(scene, { type: "create", unit: "mm", primitive: { kind: "sphere", radius: 0.8, widthSegments: 16, heightSegments: 8 } }).createdId!;
+  send(scene, { type: "translate", id: high, offset: [0.7, 0.1, 0.17], unit: "mm" });
+  const box = addCube(scene);
+  const before = send(scene, { type: "inspect" }).scene;
+  const budget = scene.execute({ type: "boolean", operation: "difference", a: box, b: high });
+  check(!budget.ok && budget.code === "RESOURCE_LIMIT", "High-tessellation operation must respect budgets.");
+  equal(send(scene, { type: "inspect" }).scene, before);
+});

@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { displayGeometry } from './display-geometry.ts'
+import type { SceneSnapshot } from '../cad/types.ts'
 
-type BoxViewportProps = {
-  boxWidth: number
-  boxHeight: number
-  boxDepth: number
-}
-
-type UpdateDimensions = (width: number, height: number, depth: number) => void
+type GpuModel = { revision: number; mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> }
 
 const rotationStep = THREE.MathUtils.degToRad(15)
 const zoomFactor = 0.85
@@ -20,20 +16,21 @@ function describeCamera(controls: OrbitControls) {
   const elevation = Math.round(90 - THREE.MathUtils.radToDeg(controls.getPolarAngle()))
   const distance = Number(controls.getDistance().toPrecision(3))
   const heightDescription = elevation === 0
-    ? 'level with the box center'
-    : `${Math.abs(elevation)} degrees ${elevation > 0 ? 'above' : 'below'} the box center`
+    ? 'level with the scene center'
+    : `${Math.abs(elevation)} degrees ${elevation > 0 ? 'above' : 'below'} the scene center`
 
-  return `Horizontal angle: ${horizontalAngle} degrees. View ${heightDescription}. Camera distance from the box center: ${distance} millimeters.`
+  return `Horizontal angle: ${horizontalAngle} degrees. View ${heightDescription}. Camera distance: ${distance} millimeters.`
 }
 
-function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
+function SceneViewport({ snapshot }: { snapshot: SceneSnapshot }) {
   const containerRef = useRef<HTMLDivElement | null>(null)
-  const updateDimensionsRef = useRef<UpdateDimensions | null>(null)
+  const updateSceneRef = useRef<((value: SceneSnapshot) => void) | null>(null)
   const controlsRef = useRef<OrbitControls | null>(null)
   const resetViewRef = useRef<(() => void) | null>(null)
   const announceCameraRef = useRef<(() => void) | null>(null)
   const [hasRenderError, setHasRenderError] = useState(false)
   const [cameraFeedback, setCameraFeedback] = useState('Use the camera controls to describe the resulting view.')
+  const visible = snapshot.objects.filter(model => model.visible && model.preview.kind === 'ready')
 
   function changeCamera(action: (controls: OrbitControls) => void) {
     const controls = controlsRef.current
@@ -75,18 +72,8 @@ function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
     controls.cursorStyle = 'grab'
     controlsRef.current = controls
 
-    const geometry = new THREE.BoxGeometry(1, 1, 1)
-    const material = new THREE.MeshStandardMaterial({
-      color: '#c8f17b',
-      roughness: 0.6,
-    })
-    const box = new THREE.Mesh(geometry, material)
-    scene.add(box)
-
-    const edgeGeometry = new THREE.EdgesGeometry(geometry)
-    const edgeMaterial = new THREE.LineBasicMaterial({ color: '#668743' })
-    box.add(new THREE.LineSegments(edgeGeometry, edgeMaterial))
-
+    const models = new Map<string, GpuModel>()
+    const bounds = new THREE.Box3()
     const grid = new THREE.GridHelper(4, 16, '#607550', '#314638')
     scene.add(grid)
     scene.add(new THREE.HemisphereLight('#ffffff', '#556344', 2.2))
@@ -116,7 +103,7 @@ function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
 
     announceCameraRef.current = announceCamera
 
-    // Refit after dimension/size changes, preserving the user's viewing angle.
+    // Refit after geometry or viewport size changes, preserving the viewing angle.
     function fitCamera(resetDirection = false) {
       // Automatic refits should not announce alongside the model dimensions.
       cancelCameraAnnouncement()
@@ -127,20 +114,21 @@ function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
       renderer.setSize(width, height, false)
       camera.aspect = width / height
 
-      // Fit the whole box inside both wide and narrow viewports.
+      // Fit the visible boundary inside both wide and narrow viewports.
       const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov / 2)
       const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * camera.aspect)
-      const radius = Math.hypot(box.scale.x / 2, box.scale.y / 2, box.scale.z / 2)
+      const dimensions = bounds.getSize(new THREE.Vector3())
+      const radius = bounds.isEmpty() ? 2 : Math.max(dimensions.length() / 2, 0.0001)
       const distance = radius / Math.sin(Math.min(verticalHalfFov, horizontalHalfFov)) * 1.2
 
       const viewingDirection = resetDirection
         ? new THREE.Vector3(1, 0.75, 1)
         : camera.position.clone().sub(controls.target)
 
-      controls.target.set(0, 0, 0)
+      bounds.getCenter(controls.target)
       controls.minDistance = radius * 1.3
       controls.maxDistance = distance * 4
-      camera.position.copy(viewingDirection).normalize().multiplyScalar(distance)
+      camera.position.copy(viewingDirection).normalize().multiplyScalar(distance).add(controls.target)
       camera.near = radius / 100
       camera.far = controls.maxDistance * 2
       camera.updateProjectionMatrix()
@@ -157,13 +145,48 @@ function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
       announceCamera()
     }
 
-    updateDimensionsRef.current = (width, height, depth) => {
-      // For this editor, one unit represents one millimeter.
-      box.scale.set(width, height, depth)
-      const largestDimension = Math.max(width, height, depth)
-      grid.scale.setScalar(largestDimension * 0.7)
-      grid.position.y = -height / 2
-      fitCamera()
+    function disposeModel({ mesh }: GpuModel) {
+      scene.remove(mesh)
+      mesh.geometry.dispose()
+      mesh.material.dispose()
+    }
+
+    updateSceneRef.current = (value) => {
+      const visibleModels = new Map(value.objects.filter(model => model.visible && model.preview.kind === 'ready')
+        .map(model => [model.id, model]))
+      let changed = false
+      for (const [id, existing] of models) {
+        if (visibleModels.get(id)?.revision === existing.revision) continue
+        disposeModel(existing)
+        models.delete(id)
+        changed = true
+      }
+      bounds.makeEmpty()
+      for (const model of visibleModels.values()) {
+        if (model.preview.kind !== 'ready') continue
+        const { origin, bounds: modelBounds } = model.preview
+        bounds.expandByPoint(new THREE.Vector3(...modelBounds.min))
+        bounds.expandByPoint(new THREE.Vector3(...modelBounds.max))
+        let existing = models.get(model.id)
+        if (!existing) {
+          const material = new THREE.MeshStandardMaterial({ roughness: 0.62, flatShading: true })
+          const mesh = new THREE.Mesh(displayGeometry(model.preview), material)
+          mesh.position.set(...origin)
+          scene.add(mesh)
+          existing = { revision: model.revision, mesh }
+          models.set(model.id, existing)
+          changed = true
+        }
+        const index = value.selection.indexOf(model.id)
+        existing.mesh.material.color.set(index === 0 ? '#c8f17b' : index === 1 ? '#92cef0' : '#b2bdad')
+      }
+      if (changed) {
+        const center = bounds.getCenter(new THREE.Vector3())
+        const size = bounds.getSize(new THREE.Vector3())
+        grid.scale.setScalar(Math.max(size.x, size.y, size.z, 2) * 0.7)
+        grid.position.set(center.x, bounds.isEmpty() ? 0 : bounds.min.y, center.z)
+        fitCamera()
+      } else drawScene()
     }
 
     const resizeObserver = new ResizeObserver(() => fitCamera())
@@ -171,7 +194,7 @@ function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
 
     // Release the canvas and GPU resources when leaving the editor.
     return () => {
-      updateDimensionsRef.current = null
+      updateSceneRef.current = null
       controlsRef.current = null
       resetViewRef.current = null
       announceCameraRef.current = null
@@ -181,10 +204,7 @@ function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
       controls.removeEventListener('start', cancelCameraAnnouncement)
       controls.removeEventListener('end', announceCamera)
       controls.dispose()
-      geometry.dispose()
-      material.dispose()
-      edgeGeometry.dispose()
-      edgeMaterial.dispose()
+      models.forEach(disposeModel)
       grid.geometry.dispose()
       const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material]
       gridMaterials.forEach((gridMaterial) => gridMaterial.dispose())
@@ -194,17 +214,21 @@ function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
     }
   }, [])
 
-  // Update the existing box whenever React receives new dimensions.
   useEffect(() => {
-    updateDimensionsRef.current?.(boxWidth, boxHeight, boxDepth)
-  }, [boxWidth, boxHeight, boxDepth])
+    updateSceneRef.current?.(snapshot)
+  }, [snapshot])
 
   return (
     <div>
-      <div ref={containerRef} className="flex h-[320px] items-center justify-center overflow-hidden rounded-xl sm:h-[420px] xl:h-[440px] 2xl:h-[500px]">
+      <div ref={containerRef} className="relative flex h-[320px] items-center justify-center overflow-hidden rounded-xl sm:h-[420px] xl:h-[440px] 2xl:h-[500px]">
         {hasRenderError && (
           <p className="max-w-xs px-5 text-center text-sm leading-relaxed text-stone-300">
             3D preview is unavailable in this browser. The rest of the interface remains available.
+          </p>
+        )}
+        {!hasRenderError && visible.length === 0 && (
+          <p className="pointer-events-none absolute z-10 rounded-lg bg-[#17221c]/90 px-4 py-3 text-sm text-stone-200">
+            No visible solids.
           </p>
         )}
       </div>
@@ -268,11 +292,11 @@ function BoxViewport({ boxWidth, boxHeight, boxDepth }: BoxViewportProps) {
           <h3 className="mb-2 text-xs font-semibold text-stone-200">Last camera interaction</h3>
           <p className="text-xs leading-relaxed text-stone-300">Horizontal angles: 0° front, 90° right, 180° back, 270° left.</p>
           <p role="status" aria-atomic="true" className="mt-2 text-xs leading-relaxed text-[#d7f6ab]">{cameraFeedback}</p>
-          <p className="mt-2 text-xs leading-relaxed text-stone-400">Feedback describes your last camera interaction. Changing dimensions or resizing refits the view automatically.</p>
+          <p className="mt-2 text-xs leading-relaxed text-stone-400">Geometry changes and resizing refit the view automatically.</p>
         </div>
       )}
     </div>
   )
 }
 
-export default BoxViewport
+export default SceneViewport

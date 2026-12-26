@@ -1,7 +1,12 @@
 import ModelPreview from '../components/ModelPreview'
 
 type HomePageProps = {
+  accountName: string | null
+  accountFeedback: string
+  onSignOut: () => void
   onStartDesign: () => void
+  onSignIn: () => void
+  onSignUp: () => void
 }
 
 function ArrowIcon({ className = 'h-4 w-4' }: { className?: string }) {
@@ -42,7 +47,7 @@ const workflowSteps = [
   { number: '03', title: 'Bring it into the world.', description: 'Slice your model, inspect its layers, and export G-code ready for the next step.' },
 ]
 
-function HomePage({ onStartDesign }: HomePageProps) {
+function HomePage({ accountName, accountFeedback, onSignOut, onStartDesign, onSignIn, onSignUp }: HomePageProps) {
   return (
     <div>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-white focus:p-4 focus:text-stone-950">
@@ -50,7 +55,7 @@ function HomePage({ onStartDesign }: HomePageProps) {
       </a>
 
       <header className="border-b border-stone-200/80">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-4 px-5 py-5 sm:px-8 lg:px-10">
+        <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-5 py-4 sm:px-8 lg:grid-cols-[auto_1fr_auto_auto] lg:gap-x-6 lg:px-10">
           <a href="#main-content" aria-label="CSG Studio home" className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#17221c] text-[#c8f17b]">
               <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
@@ -60,19 +65,40 @@ function HomePage({ onStartDesign }: HomePageProps) {
             CSG Studio<span className="-ml-2 text-lime-700">.</span>
           </a>
 
-          <nav aria-label="Main navigation" className="order-3 flex w-full flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-medium text-stone-600 sm:text-sm md:order-none md:w-auto md:gap-x-7">
+          <nav aria-label="Main navigation" className="col-span-2 row-start-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-stone-200 pt-3 text-sm font-medium text-stone-600 sm:col-span-1 sm:border-0 sm:pt-0 lg:col-start-2 lg:row-start-1 lg:justify-self-center">
             <a href="#features" className="hover:text-stone-950">The workspace</a>
             <a href="#workflow" className="hover:text-stone-950">How it works</a>
             <a href="#accessibility" className="hover:text-stone-950">Accessibility</a>
           </nav>
 
-          <button type="button" onClick={onStartDesign} className="flex items-center gap-3 rounded-xl bg-[#17221c] px-4 py-2.5 text-xs font-semibold text-white hover:bg-stone-700 sm:text-sm">
+          <button type="button" onClick={onStartDesign} className="col-span-2 flex items-center justify-center gap-3 rounded-xl bg-[#17221c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-stone-700 sm:col-span-1 sm:col-start-2 sm:row-start-2 sm:justify-self-end lg:col-start-3 lg:row-start-1">
             Open editor <ArrowIcon />
           </button>
+          <div role="group" aria-label="Account" className="col-start-2 row-start-1 flex min-w-0 max-w-full items-center justify-self-end gap-3 lg:col-start-4 lg:border-l lg:border-stone-300 lg:pl-6">
+            {accountName ? (
+              <>
+                <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#e4ebda] text-sm font-bold text-lime-900">
+                  {Array.from(accountName)[0]?.toLocaleUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <bdi title={accountName} className="block max-w-44 truncate text-sm font-semibold leading-tight text-[#17221c]">{accountName}</bdi>
+                  <button type="button" onClick={onSignOut} className="min-h-6 text-xs text-stone-600 underline decoration-stone-300 underline-offset-4 hover:text-lime-900">Sign out</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <button type="button" onClick={onSignIn} className="text-sm font-semibold text-stone-700 hover:underline">Sign in</button>
+                <button type="button" onClick={onSignUp} className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold text-lime-900 hover:bg-white">Sign up</button>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
       <main id="main-content" tabIndex={-1}>
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+          <p role="status" className="mt-4 w-fit rounded-lg border-l-2 border-stone-400 bg-white px-3 py-2 text-sm text-stone-700 empty:sr-only">{accountFeedback}</p>
+        </div>
         <section aria-labelledby="home-title" className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-16 sm:px-8 sm:pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:px-10 lg:pt-20 lg:pb-24">
           <div>
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-stone-300 px-3 py-1.5 font-mono text-[10px] tracking-wider text-stone-600 uppercase">

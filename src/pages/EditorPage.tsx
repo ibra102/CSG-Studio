@@ -22,6 +22,25 @@ function EditorPage({ client, view, onBackToHome, onOpenPrintPreparation }: Edit
   const send = (command: CadCommand) => { void client.dispatch(command); };
   const ready = scene.objects.some(model => model.visible && model.preview.kind === "ready");
 
+  async function handleBoxRequest(width?: number) {
+    const current = client.getView();
+    if (current.busy || current.scene !== scene) return "The scene changed. Please send your request again.";
+    if (scene.selection.length !== 1 || !active || active.preview.kind !== "ready" ||
+        (active.kind !== "cuboid" && active.kind !== "cube")) {
+      return "Select a single box or cube in Models and send your request again.";
+    }
+
+    const { min, max } = active.preview.bounds;
+    const currentWidth = max[0] - min[0];
+    if (width === undefined) {
+      return `${active.name} bounding box in millimeters. Width: ${currentWidth}. Height: ${max[1] - min[1]}. Depth: ${max[2] - min[2]}.`;
+    }
+
+    // The engine scales by a factor along X, while the chat requests an absolute width.
+    const result = await client.dispatch({ type: "scale", id: active.id, factors: [width / currentWidth, 1, 1] });
+    return result.ok ? `${active.name} width set to ${width} millimeters.` : result.message;
+  }
+
   function toggle(id: ObjectId) {
     const selection = scene.selection;
     send({ type: "select", ids: selection.includes(id) ? selection.filter(item => item !== id) : [...selection.slice(-1), id] });
@@ -157,7 +176,7 @@ function EditorPage({ client, view, onBackToHome, onOpenPrintPreparation }: Edit
             </div>
           </div>
         </section>
-        <DesignChat />
+        <DesignChat onBoxRequest={handleBoxRequest} />
       </main>
     </div>
   );

@@ -16,7 +16,8 @@ export type CadCommand =
   | { type: "create"; primitive: Primitive; unit: "mm"; name?: string }
   | { type: "translate"; id: ObjectId; offset: Triple; unit: "mm" }
   | { type: "rotate"; id: ObjectId; axis: Axis; angle: number; unit: "deg" }
-  | { type: "scale"; id: ObjectId; factors: Triple }
+  | { type: "resetRotation"; id: ObjectId }
+  | { type: "scale"; id: ObjectId; factors: Triple; anchor?: "center" | "base" }
   | { type: "boolean"; operation: BooleanOperation; a: ObjectId; b: ObjectId; name?: string }
   | { type: "rename"; id: ObjectId; name: string }
   | { type: "delete"; id: ObjectId }
@@ -38,6 +39,7 @@ export type SceneObject = Readonly<{
   name: string;
   kind: Primitive["kind"] | BooleanOperation;
   visible: boolean;
+  canResetRotation: boolean;
   revision: number;
   triangles: number;
   volume: number;

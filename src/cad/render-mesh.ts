@@ -32,6 +32,7 @@ export function buildRenderMesh(mesh: ReadonlyTriangleMesh): RenderMesh {
     (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]),
   ];
   const local = (index: number): Triple => [positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]];
+  let indexCount = 0;
   for (let i = 0; i < mesh.triangles.length; i += 1) {
     const face = mesh.triangles[i];
     if (!Array.isArray(face) || face.length !== 3 ||
@@ -40,11 +41,23 @@ export function buildRenderMesh(mesh: ReadonlyTriangleMesh): RenderMesh {
     }
     const [a, b, c] = face;
     const original = faceNormal(mesh.vertices[a], mesh.vertices[b], mesh.vertices[c]);
-    const displayed = faceNormal(local(a), local(b), local(c));
+    const gpuPoints = [local(a), local(b), local(c)] as const;
+    const displayed = faceNormal(...gpuPoints);
     if (!(displayed[0] * original[0] + displayed[1] * original[1] + displayed[2] * original[2] > 0)) {
+      // A cut can produce a sliver thinner than the Float32 rounding at its vertices.
+      // Omit only that display face if its altitude is within rounding distance.
+      const points = [mesh.vertices[a], mesh.vertices[b], mesh.vertices[c]];
+      const longestEdge = Math.max(...points.map((point, j) =>
+        Math.hypot(...point.map((v, axis) => v - points[(j + 1) % 3][axis]))));
+      const rounding = Math.max(...points.map((point, j) =>
+        Math.hypot(...point.map((v, axis) => (v - origin[axis]) - gpuPoints[j][axis]))));
+      const areaTwice = Math.hypot(...original);
+      if (areaTwice > 0 && areaTwice <= 4 * longestEdge * rounding) continue;
       return { kind: "invalid", reason: "This mesh is too fine to display reliably at GPU precision." };
     }
-    indices.set(face, i * 3);
+    indices.set(face, indexCount);
+    indexCount += 3;
   }
-  return { kind: "ready", bounds: { min, max }, origin, positions, indices };
+  if (!indexCount) return { kind: "invalid", reason: "No faces are visible at GPU precision." };
+  return { kind: "ready", bounds: { min, max }, origin, positions, indices: indices.subarray(0, indexCount) };
 }

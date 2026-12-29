@@ -103,7 +103,7 @@ function SceneViewport({ snapshot }: { snapshot: SceneSnapshot }) {
 
     announceCameraRef.current = announceCamera
 
-    // Refit after geometry or viewport size changes, preserving the viewing angle.
+    // Fit on initial display, viewport resize, or a change in the visible set.
     function fitCamera(resetDirection = false) {
       // Automatic refits should not announce alongside the model dimensions.
       cancelCameraAnnouncement()
@@ -154,12 +154,13 @@ function SceneViewport({ snapshot }: { snapshot: SceneSnapshot }) {
     updateSceneRef.current = (value) => {
       const visibleModels = new Map(value.objects.filter(model => model.visible && model.preview.kind === 'ready')
         .map(model => [model.id, model]))
-      let changed = false
+      // Moving an existing solid changes its revision. Keep the camera and grid
+      // fixed so its displacement is visible, including on undo and redo.
+      const refit = visibleModels.size !== models.size || [...visibleModels.keys()].some(id => !models.has(id))
       for (const [id, existing] of models) {
         if (visibleModels.get(id)?.revision === existing.revision) continue
         disposeModel(existing)
         models.delete(id)
-        changed = true
       }
       bounds.makeEmpty()
       for (const model of visibleModels.values()) {
@@ -175,12 +176,11 @@ function SceneViewport({ snapshot }: { snapshot: SceneSnapshot }) {
           scene.add(mesh)
           existing = { revision: model.revision, mesh }
           models.set(model.id, existing)
-          changed = true
         }
         const index = value.selection.indexOf(model.id)
         existing.mesh.material.color.set(index === 0 ? '#c8f17b' : index === 1 ? '#92cef0' : '#b2bdad')
       }
-      if (changed) {
+      if (refit) {
         const center = bounds.getCenter(new THREE.Vector3())
         const size = bounds.getSize(new THREE.Vector3())
         grid.scale.setScalar(Math.max(size.x, size.y, size.z, 2) * 0.7)
@@ -292,7 +292,7 @@ function SceneViewport({ snapshot }: { snapshot: SceneSnapshot }) {
           <h3 className="mb-2 text-xs font-semibold text-stone-200">Last camera interaction</h3>
           <p className="text-xs leading-relaxed text-stone-300">Horizontal angles: 0° front, 90° right, 180° back, 270° left.</p>
           <p role="status" aria-atomic="true" className="mt-2 text-xs leading-relaxed text-[#d7f6ab]">{cameraFeedback}</p>
-          <p className="mt-2 text-xs leading-relaxed text-stone-400">Geometry changes and resizing refit the view automatically.</p>
+          <p className="mt-2 text-xs leading-relaxed text-stone-400">Use Reset view to bring all visible shapes back into frame after moving them.</p>
         </div>
       )}
     </div>

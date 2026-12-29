@@ -64,6 +64,55 @@ test("display conversion preserves indices, coordinate placement and winding and
   equal(buildRenderMesh({ vertices: [[NaN, 0, 0]], triangles: [[0, 0, 0]] }).kind, "invalid");
 });
 
+test("a side cut through a drilled box keeps a visible solid preview", () => {
+  const scene = new CadScene();
+  const box = send(scene, { type: "inspect" }).scene.selection[0];
+  const addCylinder = () => send(scene, { type: "create", unit: "mm", primitive: primitiveDefaults.cylinder }).createdId!;
+  const drilled = send(scene, { type: "boolean", operation: "difference", a: box, b: addCylinder() });
+  const side = addCylinder();
+  send(scene, { type: "rotate", id: side, axis: "x", angle: 90, unit: "deg" });
+  send(scene, { type: "translate", id: side, offset: [5, 0, 0], unit: "mm" });
+  const cut = send(scene, { type: "boolean", operation: "difference", a: drilled.createdId!, b: side });
+  const visible = cut.scene.objects.filter(model => model.visible);
+  equal(visible.length, 1);
+  const result = visible[0];
+  check(result.volume > 0 && result.volume < drilled.scene.objects.find(model => model.id === drilled.createdId)!.volume,
+    "Both holes leave a solid block.");
+  check(result.preview.kind === "ready" && result.preview.indices.length >= (result.triangles - 1) * 3,
+    "The viewport can draw the cut block despite a subprecision sliver.");
+});
+
+test("editor scaling keeps the base at its current height and supports undo", () => {
+  const scene = new CadScene();
+  const id = send(scene, { type: "inspect" }).scene.selection[0];
+  const resized = send(scene, { type: "scale", id, factors: [1, 0.5, 1], anchor: "base" }).scene.objects[0];
+  check(resized.preview.kind === "ready", "Scaled box preview");
+  equal(resized.preview.bounds, { min: [-25, -15, -10], max: [25, 0, 10] });
+  send(scene, { type: "translate", id, offset: [0, 10, 0], unit: "mm" });
+  const enlarged = send(scene, { type: "scale", id, factors: [2, 2, 2], anchor: "base" }).scene.objects[0];
+  check(enlarged.preview.kind === "ready", "Scaled moved box preview");
+  equal(enlarged.preview.bounds, { min: [-50, -5, -20], max: [50, 25, 20] });
+  const restored = send(scene, { type: "undo" }).scene.objects[0];
+  check(restored.preview.kind === "ready", "Restored box preview");
+  equal(restored.preview.bounds.min[1], -5);
+  equal(restored.preview.bounds.max[1], 10);
+});
+
+test("rotation reset keeps later moves and base scaling, and can be undone and redone", () => {
+  const scene = new CadScene();
+  const id = send(scene, { type: "inspect" }).scene.selection[0];
+  send(scene, { type: "rotate", id, axis: "x", angle: 35, unit: "deg" });
+  send(scene, { type: "rotate", id, axis: "y", angle: -20, unit: "deg" });
+  send(scene, { type: "translate", id, offset: [10, 5, -4], unit: "mm" });
+  const tilted = send(scene, { type: "scale", id, factors: [2, 0.5, 1], anchor: "base" }).scene.objects[0];
+  check(tilted.canResetRotation, "Reset available after multiple transforms");
+  const restored = send(scene, { type: "resetRotation", id }).scene.objects[0];
+  check(restored.preview.kind === "ready" && !restored.canResetRotation, "Reset clears rotation");
+  equal(restored.preview.bounds, { min: [-40, -10, -14], max: [60, 5, 6] });
+  equal(send(scene, { type: "undo" }).scene.objects[0].revision, tilted.revision);
+  equal(send(scene, { type: "redo" }).scene.objects[0].revision, restored.revision);
+});
+
 test("geometry transforms are baked once, while rename and visibility retain geometry revision", () => {
   const scene = new CadScene(false);
   const id = addCube(scene);

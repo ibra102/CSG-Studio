@@ -16,5 +16,7 @@ services:
     volumes:
       - accounts:/var/lib/mysql
       - ./sql/001-users.sql:/docker-entrypoint-initdb.d/001-users.sql:ro
+      - ./sql/002-designs.sql:/docker-entrypoint-initdb.d/002-designs.sql:ro
+      - ./sql/003-google.sql:/docker-entrypoint-initdb.d/003-google.sql:ro
 volumes:
   accounts:

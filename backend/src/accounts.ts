@@ -15,7 +15,7 @@ function deriveKey(password: string, salt: string): Promise<Buffer> {
   })
 }
 
-async function hashPassword(password: string) {
+export async function hashPassword(password: string) {
   const salt = randomBytes(16).toString('hex')
   const key = await deriveKey(password, salt)
   return ['scrypt', options.N, options.r, options.p, salt, key.toString('hex')].join('$')
@@ -31,12 +31,12 @@ export async function signIn(request: Request, response: Response) {
     return
   }
   try {
-    const [rows] = await getAccountDatabase().execute<(RowDataPacket & Account & { password_hash: string })[]>(
+    const [rows] = await getAccountDatabase().execute<(RowDataPacket & Account & { password_hash: string | null })[]>(
       'SELECT id, email, first_name AS firstName, last_name AS lastName, password_hash FROM users WHERE email = ?',
       [email],
     )
     const row = rows[0]
-    const parts = row?.password_hash.match(/^scrypt\$32768\$8\$3\$([0-9a-f]{32})\$([0-9a-f]{128})$/)
+    const parts = row?.password_hash?.match(/^scrypt\$32768\$8\$3\$([0-9a-f]{32})\$([0-9a-f]{128})$/)
     // Perform the same password calculation even if the email is unknown.
     const key = await deriveKey(password, parts?.[1] ?? '0'.repeat(32))
     if (!parts || !timingSafeEqual(key, Buffer.from(parts[2], 'hex'))) {

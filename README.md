@@ -33,6 +33,22 @@ For an existing MySQL server, create the database and application user using you
 
 If your existing users table predates account names, run `backend/sql/upgrade-users-add-names.sql` once in that database. Existing accounts keep their data and can have empty name columns until their owners supply names. New installations already include the columns.
 
+### Google sign-in and password recovery
+
+Run `npm.cmd ci` in `backend` after pulling the new dependencies. On existing Docker volumes run `npm.cmd run db:google` once with the database running. New volumes run `sql/003-google.sql` during initialization. On a separately managed server, run that migration once as administrator and grant the application user UPDATE on `users.password_hash`.
+
+Set these optional values in `backend/.env` and restart the backend. Keep credentials out of the frontend and version control.
+
+- For Google, [create a Web application client](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid). Add `http://localhost` and `http://localhost:5173` to Authorized JavaScript origins, using your actual Vite port. Set `GOOGLE_CLIENT_ID` to the client ID. Both account screens use the same Google button. A matching password account stays separate and must use its original sign-in method.
+- For reset emails, set `SMTP_HOST`, `SMTP_PORT` (587 with STARTTLS or 465 with implicit TLS), `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` using your provider's verified sender. Choose **Forgot password?** on the sign-in page. Six-digit codes expire after ten minutes or five failed attempts. Wait one minute before requesting a replacement. Resetting a password signs out all sessions for that account. Codes and sessions live in one backend process and expire on restart.
+- Run `npm.cmd run test:auth` in `backend` with MySQL available and permission to create temporary tables. This uses a temporary users table and simulated Google and mail providers. To test live delivery, use a password account whose inbox you control.
+
+### Saving a design
+
+New Docker volumes also run `sql/002-designs.sql`. For an existing volume, start the database and run `npm.cmd run db:designs` from `backend` once. The command keeps existing rows. For a separately managed MySQL server, have the administrator run the SQL and grant the application user SELECT, INSERT and UPDATE on `designs`.
+
+Sign in, enter a design name in the editor, then select **Save design**. Subsequent saves in the same workspace update that account’s copy. The database stores the name and a versioned list of confirmed editor commands. Opening saved designs from the interface is a future step.
+
 Send a JSON body with `firstName`, `lastName`, `email`, and `password` (15–128 characters) to `POST /api/auth/signup`. Both names are required and accept up to 100 characters each. Expect 201 for a new account, 409 for a duplicate email, and 400 for invalid input. A 503 means the backend could not store the account. Check the MySQL service, credentials and table. The existing health endpoint checks Express itself.
 
 ### Frontend

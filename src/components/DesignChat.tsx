@@ -10,6 +10,8 @@ type DesignChatProps = {
   onBoxRequest: (width?: number) => Promise<string>
 }
 
+const chatApiEnabled = import.meta.env.DEV || import.meta.env.VITE_CHAT_API_ENABLED === 'true'
+
 function DesignChat({ onBoxRequest }: DesignChatProps) {
   const [draft, setDraft] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -36,7 +38,7 @@ function DesignChat({ onBoxRequest }: DesignChatProps) {
     if (!text || sendStatus === 'sending') return
     let modelReply: string | undefined
 
-    if (import.meta.env.DEV) {
+    if (chatApiEnabled) {
       setSendStatus('sending')
       try {
         const response = await fetch('/api/chat', {
@@ -80,7 +82,7 @@ function DesignChat({ onBoxRequest }: DesignChatProps) {
           <p className="mb-3 font-mono text-[10px] tracking-widest text-lime-900 uppercase">Conversational design / UI preview</p>
           <h2 id="design-chat-title" tabIndex={-1} className="text-2xl font-semibold tracking-tight sm:text-3xl">Start with your idea.</h2>
           <p id="design-chat-help" className="mt-4 max-w-md text-sm leading-relaxed text-stone-600">
-            {import.meta.env.DEV
+            {chatApiEnabled
               ? 'Try “Describe my box” or “Set box width to 80 mm”.'
               : 'This is a local chat preview. Your requests appear in the conversation.'}
             {' '}
@@ -88,7 +90,7 @@ function DesignChat({ onBoxRequest }: DesignChatProps) {
           <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-stone-500" />AI not connected
           </p>
-          {import.meta.env.DEV && (
+          {chatApiEnabled && (
             <div className="mt-4">
               <button type="button" onClick={checkConnection} aria-disabled={connectionStatus === 'checking'}
                 className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium hover:bg-stone-50">
@@ -104,7 +106,7 @@ function DesignChat({ onBoxRequest }: DesignChatProps) {
           <div className="mt-6 rounded-xl border border-lime-700/15 bg-[#edf5e2] p-4">
             <h3 className="mb-2 text-xs font-semibold text-lime-950">An example design request</h3>
             <p className="text-sm leading-relaxed text-stone-700">
-              {import.meta.env.DEV ? 'Describe my box' : '“Make a box 50 × 30 × 20 mm, with a hole through the top.”'}
+              {chatApiEnabled ? 'Describe my box' : '“Make a box 50 × 30 × 20 mm, with a hole through the top.”'}
             </p>
           </div>
         </div>

@@ -1,0 +1,96 @@
+x-account-db: &account-db
+  MYSQL_DATABASE: ${MYSQL_DATABASE:-csg_studio}
+  MYSQL_USER: ${MYSQL_USER:-csg_app}
+  MYSQL_PASSWORD: ${MYSQL_PASSWORD:-csg-studio-local-demo}
+
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_CHAT_API_ENABLED: "true"
+    environment:
+      CSG_HTTP_PORT: &frontend-port "${CSG_HTTP_PORT:-8080}"
+    ports:
+      - target: 80
+        published: *frontend-port
+        host_ip: 127.0.0.1
+    tmpfs:
+      - /run/csg-studio:mode=0755
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          set -e
+          if [ -f /run/csg-studio/announced ]; then
+            exec wget -q -O /dev/null http://127.0.0.1/index.html
+          fi
+
+          previous_probe_passed=false
+          if [ -f /run/csg-studio/ready ]; then
+            rm /run/csg-studio/ready
+            previous_probe_passed=true
+          fi
+
+          wget -q -O /dev/null http://127.0.0.1/index.html
+          wget -q -O /dev/null http://127.0.0.1/api/ready
+
+          # Let Docker mark the frontend healthy on the first successful probe.
+          if [ "$$previous_probe_passed" = false ]; then
+            touch /run/csg-studio/ready
+            exit 0
+          fi
+
+          printf '%s\n' '========================================' \
+            '  CSG Studio is ready!' "  Open: http://localhost:$${CSG_HTTP_PORT}" \
+            '========================================' > /proc/1/fd/1
+          touch /run/csg-studio/announced
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build: ./backend
+    init: true
+    environment:
+      <<: *account-db
+      MYSQL_HOST: db
+      MYSQL_PORT: "3306"
+      MYSQL_SSL_CA: /run/csg-mysql-ca/mysql-ca.pem
+      MYSQL_SSL_VERIFY_IDENTITY: "true"
+    volumes:
+      - mysql-ca:/run/csg-mysql-ca:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    build:
+      context: ./backend
+      dockerfile: mysql.Dockerfile
+    environment:
+      <<: *account-db
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-}
+    volumes:
+      - accounts:/var/lib/mysql
+      - mysql-ca:/run/csg-mysql-ca
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --no-defaults --protocol=TCP --host=db
+          --ssl-mode=VERIFY_IDENTITY --ssl-ca=/run/csg-mysql-ca/mysql-ca.pem
+          --user="$${MYSQL_USER}" --database="$${MYSQL_DATABASE}"
+          --connect-timeout=3 --execute='SELECT 1'
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 30s
+
+volumes:
+  accounts:
+  mysql-ca:

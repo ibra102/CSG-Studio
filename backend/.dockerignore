@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/
+!src/**
+!sql/
+!sql/001-users.sql
+!mysql-entrypoint.sh

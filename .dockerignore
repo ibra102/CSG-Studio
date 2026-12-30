@@ -9,9 +9,13 @@ coverage
 .codex
 .agents
 .aws
-.env
-.env.*
-.npmrc
+**/.env
+**/.env.*
+**/.npmrc
 *.local
 *.log
 *.tsbuildinfo
+**/*.pem
+**/*.key
+*.md
+compose*.yaml

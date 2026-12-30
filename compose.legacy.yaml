@@ -1,0 +1,4 @@
+volumes:
+  accounts:
+    external: true
+    name: ${MYSQL_LEGACY_VOLUME:-backend_accounts}

@@ -1,0 +1,6 @@
+services:
+  db:
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - ./backend/data:/run/csg-mysql-ca:Z

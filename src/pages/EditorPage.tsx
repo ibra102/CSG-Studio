@@ -1,5 +1,8 @@
 import { useState } from "react";
 import type { CadClient, CadView } from "../cad/client.ts";
+import { demos } from "../cad/demos.ts";
+import type { CadCommand, DemoId } from "../cad/types.ts";
+import { buttonClass, CreateModel, ModelProperties, primaryClass } from "../components/CadControls.tsx";
 import ScaleForm from "../components/ScaleForm.tsx";
 import RotateForm from "../components/RotateForm.tsx";
 import { MAX_POSITION_MM } from "../cad/settings.ts";
@@ -22,19 +25,27 @@ type EditorPageProps = {
 const panel = "min-w-0 rounded-2xl border border-stone-200 bg-white shadow-[0_4px_20px_-16px_rgba(23,34,28,0.3)]";
 const heading = "border-b border-stone-200 px-4 py-3 text-sm font-semibold";
 
-const buttonClass = "inline-flex min-h-10 items-center justify-center rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-800 enabled:hover:border-lime-700 enabled:hover:bg-[#edf5e2] disabled:opacity-45";
-const primaryClass = "inline-flex min-h-10 items-center justify-center rounded-lg bg-[#17221c] px-3 py-2 text-sm font-semibold text-white enabled:hover:bg-[#304335] disabled:opacity-45";
 function EditorPage({ client, view, designId, designName, signedIn, onDesignNameChange, onBackToHome, onOpenPrintPreparation }: EditorPageProps) {
   const { scene, busy, notice } = view;
   const [tool, setTool] = useState<"Move" | "Scale" | "Rotate">("Move");
   const [keepProportions, setKeepProportions] = useState(true);
+  const [showHidden, setShowHidden] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [first, second] = scene.selection.map(id => scene.objects.find(model => model.id === id));
   const active = second ?? first;
   const visibleModels = scene.objects.filter(model => model.visible);
+  const listedModels = showHidden ? scene.objects : visibleModels;
   const preview = active?.preview.kind === "ready" ? active.preview : null;
   const ready = visibleModels.some(model => model.preview.kind === "ready");
+  const send = (command: CadCommand) => { void client.dispatch(command); };
+
+  async function showDemo(demo: DemoId) {
+    const prepared = await client.dispatch({ type: "demo", demo });
+    if (demo !== "failure" || !prepared.ok || client.getView().scene !== prepared.scene) return;
+    const [a, b] = prepared.scene.selection;
+    if (a && b) await client.dispatch({ type: "boolean", operation: "union", a, b });
+  }
 
   async function saveDesign() {
     if (!signedIn || saving || client.getView().busy) return;
@@ -138,14 +149,24 @@ function EditorPage({ client, view, designId, designName, signedIn, onDesignName
             <section aria-labelledby="shapes-title">
               <h2 id="shapes-title" tabIndex={-1} className={heading}>Add a shape</h2>
               <ShapePalette busy={busy} onAdd={primitive => void client.dispatch({ type: "create", primitive, unit: "mm" })} />
+              <details>
+                <summary className="cursor-pointer px-4 pb-3 text-sm font-medium">Custom dimensions and segments</summary>
+                <CreateModel send={send} busy={busy} />
+              </details>
             </section>
             <section aria-labelledby="models-title">
               <h2 id="models-title" tabIndex={-1} className={`${heading} flex justify-between border-t`}>
-                Models <span className="font-normal text-stone-600">{visibleModels.length}</span>
+                Models <span className="font-normal text-stone-600">{listedModels.length}</span>
               </h2>
-              {visibleModels.length === 0 && <p className="p-4 text-sm text-stone-600">Choose a shape to start.</p>}
+              {visibleModels.length !== scene.objects.length && (
+                <label className="mx-4 mt-3 flex items-center gap-2 text-sm text-stone-700">
+                  <input type="checkbox" checked={showHidden} onChange={event => setShowHidden(event.target.checked)} />
+                  Show hidden models
+                </label>
+              )}
+              {scene.objects.length === 0 && <p className="p-4 text-sm text-stone-600">Choose a shape to start.</p>}
               <ul className="max-h-60 space-y-1 overflow-auto p-3 empty:hidden">
-                {visibleModels.map(model => {
+                {listedModels.map(model => {
                   const index = scene.selection.indexOf(model.id);
                   const selected = index >= 0;
                   return <li key={model.id}>
@@ -159,7 +180,7 @@ function EditorPage({ client, view, designId, designName, signedIn, onDesignName
                       <span className={`grid size-6 shrink-0 place-items-center rounded-md border border-black/10 text-xs font-bold ${index === 0 ? "bg-[#c8f17b]" : index === 1 ? "bg-[#92cef0]" : "bg-white"}`}>
                         {selected && (index === 0 ? "A" : "B")}
                       </span>
-                      <span className="min-w-0 break-words">{model.name}{model.triangles === 0 && " (empty)"}</span>
+                      <span className="min-w-0 break-words">{model.name}{model.triangles === 0 && " (empty)"}{!model.visible && " · Hidden"}</span>
                     </button>
                   </li>;
                 })}
@@ -170,6 +191,15 @@ function EditorPage({ client, view, designId, designName, signedIn, onDesignName
               onApply={operation => {
                 if (first && second) void client.dispatch({ type: "boolean", operation, a: first.id, b: second.id });
               }} />
+            {active && (
+              <details className="border-t border-stone-200 p-4">
+                <summary className="cursor-pointer text-sm font-semibold">Model properties</summary>
+                <div className="mt-3">
+                  <p className="mb-3 text-xs text-stone-600">{active.triangles} triangles · {Number(active.volume.toPrecision(6))} mm³</p>
+                  <ModelProperties key={active.id} model={active} send={send} busy={busy} />
+                </div>
+              </details>
+            )}
           </div>
 
           <section aria-labelledby="model-preview-title" className="min-w-0 overflow-hidden rounded-2xl border border-[#26382c] bg-[#17221c] text-stone-100">
@@ -253,6 +283,16 @@ function EditorPage({ client, view, designId, designName, signedIn, onDesignName
             </div>
           </section>
         </div>
+        <details className={`${panel} mt-5`}>
+          <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Demonstrations</summary>
+          <div className="space-y-3 border-t border-stone-200 p-4">
+            <p className="text-sm text-stone-600">Demos add models and hide existing ones. Undo restores the previous view.</p>
+            <div className="flex flex-wrap gap-2">
+              {demos.map(demo => <button key={demo.id} type="button" className={buttonClass} disabled={busy}
+                onClick={() => void showDemo(demo.id)}>{demo.label}</button>)}
+            </div>
+          </div>
+        </details>
         <DesignChat onBoxRequest={handleBoxRequest} />
       </main>
     </div>

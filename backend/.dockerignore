@@ -1,0 +1,11 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/
+!src/**
+!sql/
+!sql/001-users.sql
+!sql/002-designs.sql
+!sql/003-google.sql
+!mysql-entrypoint.sh

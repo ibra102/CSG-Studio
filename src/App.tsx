@@ -19,6 +19,8 @@ const pageHeadingIds: Record<Page, string> = {
 function App() {
   const [page, setPage] = useState<Page>('home')
   const [client] = useState(() => new CadClient())
+  const [designName, setDesignName] = useState('Untitled model')
+  const [designId] = useState(() => crypto.randomUUID())
   const view = useSyncExternalStore(client.subscribe, client.getView)
   const [layerHeight, setLayerHeight] = useState<number | ''>(0.2)
   const [infillDensity, setInfillDensity] = useState<number | ''>(20)
@@ -90,7 +92,7 @@ function App() {
         onAuthenticated={(account) => {
           sessionRequest.current?.abort()
           setUser(account)
-          setAccountFeedback(page === 'signup' ? 'Your account has been created. You are signed in.' : 'You are signed in.')
+          setAccountFeedback('You are signed in.')
           setPage('home')
         }}
         onBackToHome={() => setPage('home')}
@@ -102,6 +104,7 @@ function App() {
   if (page === 'print') {
     return (
       <PrintPreparationPage
+        designName={designName}
         scene={view.scene}
         layerHeight={layerHeight}
         infillDensity={infillDensity}
@@ -114,6 +117,10 @@ function App() {
 
   return (
     <EditorPage
+      designId={designId}
+      signedIn={user !== null}
+      designName={designName}
+      onDesignNameChange={setDesignName}
       client={client}
       view={view}
       onBackToHome={() => {

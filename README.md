@@ -2,7 +2,7 @@
 
 CSG Studio is a web-based 3D design and print preparation project. Create and transform solid primitives, combine them with Boolean operations, and inspect the results in a Three.js viewport. The editor provides keyboard and screen reader access to model and camera information. AI-assisted design, slicing, and G-code export are planned. See [the project brief](PROJECT_BRIEF.md) for the full scope.
 
-The English interface is built with React, TypeScript, Vite, and Tailwind CSS. The home page introduces the workflow, accessibility features, and proposed companion app with a static SVG illustration. The editor uses a light layout with a dark green viewport and lime accents. On wide screens, **Models**, **3D viewport**, and **Properties** appear side by side. On smaller screens, the panels stack vertically.
+The English interface is built with React, TypeScript, Vite, and Tailwind CSS. The home page introduces the workflow, accessibility features, and proposed companion app with a static SVG illustration. On wide screens, the shape and model controls appear beside the 3D viewport. On smaller screens, the panels stack vertically.
 
 The project uses Vite 7 and version 5 of the Vite React plugin because the development machine's Windows policy blocked the Vite 8 build tool.
 
@@ -30,7 +30,7 @@ Once the services are healthy, Compose prints the ready banner with the URL. The
 
 Nginx serves the Vite production build on `127.0.0.1:8080` and forwards same-origin `/api` requests to Express at `backend:3000` on the Compose network. Express runs compiled TypeScript under Node.js 24 and connects to MySQL 8.4 at `db:3306`. The browser uses relative API URLs, and Express and MySQL have no published ports in the default stack.
 
-MySQL becomes healthy after its application user can connect over verified TLS. Express then starts and becomes healthy after it can query the accounts schema. Nginx waits for Express and checks that it can serve the built site. Use [the API health endpoint](http://localhost:8080/api/health) to check Express through Nginx and [the readiness endpoint](http://localhost:8080/api/ready) to check the database connection and schema.
+MySQL becomes healthy after its application user can connect over verified TLS. Express then starts and becomes healthy after it can query the account and design schemas. Nginx waits for Express and checks that it can serve the built site. Use [the API health endpoint](http://localhost:8080/api/health) to check Express through Nginx and [the readiness endpoint](http://localhost:8080/api/ready) to check the database connection and schema.
 
 Each MySQL startup generates a local CA and a server certificate for `db` and `localhost`. MySQL publishes only the CA certificate to a named volume, which the backend mounts read-only. The backend verifies the CA chain and the `db` hostname and reloads the CA if it changes. This works with both fresh and existing MySQL data volumes.
 
@@ -45,12 +45,32 @@ Compose uses local demonstration defaults when the root `.env` is absent. To ove
 | `MYSQL_USER` | `csg_app`, the database user shared by MySQL and Express |
 | `MYSQL_PASSWORD` | `csg-studio-local-demo`, a public default for loopback-only demonstrations |
 | `MYSQL_ROOT_PASSWORD` | Empty by default. MySQL generates an administrator password at initialization and prints it in the initial database logs. Set a private value before first startup if you need a known password. |
+| `GOOGLE_CLIENT_ID` | Optional Google web application client ID |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Optional outgoing mail settings for password recovery. The default port is `587`. |
 
 Before exposing the application through any public reverse proxy, configure a private MySQL password and serve the application over HTTPS. The backend issues secure session cookies in production. Use `http://localhost:8080` for the local demo.
 
-The `accounts` volume stores account records independently of the containers and images. Accounts survive `docker compose down` and subsequent starts. Sessions are stored in Express memory and expire on a backend restart. `docker compose down -v` deletes Compose-managed volumes, including the account database. Use `docker compose down` for everyday shutdowns.
+The `accounts` volume stores account records and saved designs independently of the containers and images. Both survive `docker compose down` and subsequent starts. Sessions and password reset codes are stored in Express memory and expire on a backend restart. `docker compose down -v` deletes Compose-managed volumes, including the database. Use `docker compose down` for everyday shutdowns.
 
 MySQL uses its initialization settings on a new volume. With an existing volume, keep the original database name, user and password. To change credentials on an existing database, update the MySQL account with an administrator before applying matching settings to Compose.
+
+### Upgrade an existing Compose database
+
+New volumes run `001-users.sql`, `002-designs.sql`, and `003-google.sql` automatically. Volumes created before the design and Google schemas were added need a one-time upgrade before the backend reports ready. Back up the database first. From the root, rebuild and start just MySQL and open a MySQL prompt with the existing administrator password.
+
+```sh
+docker compose up -d --build --wait db
+docker compose exec db sh -c 'exec mysql -u root -p "$MYSQL_DATABASE"'
+```
+
+Run the design migration and check whether the Google column is already present.
+
+```sql
+SOURCE /docker-entrypoint-initdb.d/002-designs.sql
+SHOW COLUMNS FROM users LIKE 'google_sub';
+```
+
+If `SHOW COLUMNS` returns no row, run `SOURCE /docker-entrypoint-initdb.d/003-google.sql` at the MySQL prompt. The design migration preserves existing saved rows. The Google migration adds the account identifier and lets Google-only accounts omit a password. Exit the prompt and run `docker compose up --build` to start the full application. Include the legacy override in each Compose command if you use an external volume.
 
 ### Migrate an existing backend-only database
 
@@ -71,21 +91,22 @@ Use the [legacy volume override](compose.legacy.yaml) to attach the previous vol
    docker exec -it backend-db-1 mysql -uroot -p -e "SHOW COLUMNS FROM users" csg_studio
    ```
 
-   If both `first_name` and `last_name` are missing, apply the existing migration once. It adds nullable columns for older accounts. If both are present, the schema is ready. If only one exists, reconcile that partial schema with your database administrator first.
+   If both `first_name` and `last_name` are missing, apply the existing migration once. It adds nullable columns for older accounts. If both are present, skip the name migration. If only one exists, reconcile that partial schema with your database administrator first.
 
    ```sh
    docker cp backend/sql/upgrade-users-add-names.sql backend-db-1:/tmp/upgrade-users-add-names.sql
    docker exec -it backend-db-1 mysql -uroot -p -e "SOURCE /tmp/upgrade-users-add-names.sql" csg_studio
    ```
 
-3. Set `MYSQL_DATABASE`, `MYSQL_USER`, and `MYSQL_PASSWORD` in the root `.env` to the old database settings from `backend/.env`. Set `MYSQL_LEGACY_VOLUME` if the existing volume has a different name. Stop the old database before starting the new project so only one MySQL server accesses the volume.
+3. Set `MYSQL_DATABASE`, `MYSQL_USER`, and `MYSQL_PASSWORD` in the root `.env` to the old database settings from `backend/.env`. Set `MYSQL_LEGACY_VOLUME` if the existing volume has a different name. Stop the old database before starting the new project so only one MySQL server accesses the volume. Follow [the schema upgrade steps](#upgrade-an-existing-compose-database) with the two Compose files. Start only MySQL until you have checked or applied both migrations.
 
    ```sh
    docker stop backend-db-1
-   docker compose -f compose.yaml -f compose.legacy.yaml up -d --wait
+   docker compose -f compose.yaml -f compose.legacy.yaml up -d --build --wait db
+   docker compose -f compose.yaml -f compose.legacy.yaml exec db sh -c 'exec mysql -u root -p "$MYSQL_DATABASE"'
    ```
 
-4. Sign in with an existing account. Continue using both `-f` arguments for later starts, rebuilds, and shutdowns. If you already ran the new stack with its default volume, it remains separate. This procedure attaches the old database without merging account records.
+4. Start the full stack with `docker compose -f compose.yaml -f compose.legacy.yaml up -d --build --wait`, then sign in with an existing account. Continue using both `-f` arguments for later starts, rebuilds, and shutdowns. If you already ran the new stack with its default volume, it remains separate. This procedure attaches the old database without merging account records.
 
 ### Native development with hot reload
 
@@ -115,11 +136,20 @@ npm run dev
 
 Open the URL printed by Vite. Vite proxies `/api` to native Express at `127.0.0.1:3000`. If you adopted a legacy volume, include `-f compose.legacy.yaml` in the database command and keep the same database environment values. For a custom legacy volume name, also set `MYSQL_LEGACY_VOLUME` in `backend/.env` or your shell. To stop the native database, use the same Compose flags with `down`. On PowerShell hosts that block npm scripts, use `npm.cmd` in place of `npm`.
 
+For an older database used by native Express, run `npm run db:designs` and `npm run db:google` in `backend` with MySQL running and an account authorized to change the schema. On a separately managed server, have an administrator apply the initial SQL or the relevant upgrades. The application user needs SELECT and INSERT on `users`, UPDATE on `users.password_hash`, and SELECT, INSERT and UPDATE on `designs`.
+
+### Google sign-in and password recovery
+
+Set these optional values in the root `.env` for Compose or in `backend/.env` for native Express. Recreate the Compose backend with `docker compose up -d` or restart native Express after changing them.
+
+- For Google, create a Web application client and set `GOOGLE_CLIENT_ID`. For local use, add `http://localhost` and the origin with its port to Authorized JavaScript origins. Use `http://localhost:8080` for default Compose or the port Vite prints for native development. Both account screens use the same Google button. An existing password account with the same email keeps its original sign-in method. [Google client setup](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid)
+- For reset emails, set `SMTP_HOST`, `SMTP_PORT` (`587` with STARTTLS or `465` with implicit TLS), `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` using your provider's verified sender. Choose **Forgot password?** on the sign-in page. Six-digit codes expire after ten minutes or five failed attempts. Wait one minute before requesting a replacement. A password reset revokes the account's existing sessions.
+
 ### Troubleshooting
 
 - If Docker cannot connect to its engine, start Docker Engine on Linux or Docker Desktop on Windows. The first build needs access to the base image registries and npm.
 - If port 8080 is in use, set `CSG_HTTP_PORT` to a free port in the root `.env` and use that port in your browser.
-- If the app does not start, check `docker compose ps` and `docker compose logs db backend`. An unhealthy database can indicate that the configured account credentials differ from those in an existing volume. If MySQL is healthy but the backend is not, verify the `users` schema and use the legacy migration procedure if needed.
+- If the app does not start, check `docker compose ps` and `docker compose logs db backend`. An unhealthy database can indicate that the configured account credentials differ from those in an existing volume. If MySQL is healthy but the backend is not, check that the `users` and `designs` schemas are current.
 - If an account appears missing after upgrading, confirm you are using the intended volume and Compose project before changing database settings.
 - If the site opens but Design Chat or accounts fail, check `/api/health` and `/api/ready` through Nginx. Express returns 409 for duplicate registrations, 400 for invalid signup input, and 503 when the account database is unavailable.
 
@@ -127,7 +157,15 @@ Open the URL printed by Vite. Vite proxies `/api` to native Express at `127.0.0.
 
 ### Models and geometry
 
-Choose **Open editor** and use **Add primitive** to create a box, cube, pyramid, cylinder, sphere, or cone. The **Models** panel lists the geometry and marks selected operands as **A** and **B**. Use **Properties** to translate, rotate, or scale the selected model. Choose **Overlapping cubes** under **Demonstrations** to see union, intersection, and difference. To run a Boolean operation on your own models, select both and choose an operation. The editor selects the result and hides the source operands. **Undo** restores the previous scene.
+Choose **Open editor** and use **Add a shape** to create a box, cube, pyramid, cylinder, sphere, or cone. Select a model and use **Move**, **Scale**, or **Rotate** above the viewport. Scale can keep proportions and anchors the model at its base. **Reset rotation** restores the original orientation and keeps moves and scale factors.
+
+Select two models in **Models** to assign **A** and **B**, then choose **Union**, **Cut**, or **Intersect** in **Combine shapes**. The editor selects the result and hides the source operands. Use **Undo** to restore the previous scene.
+
+Open **Custom dimensions and segments** to configure a primitive before creating it. **Model properties** provides rename, hide, show, delete, and relative transform controls. Use **Show hidden models** to select a hidden model, or open **Demonstrations** to try the prepared CAD scenes.
+
+### Saving a design
+
+Sign in, create a model, enter a design name, and select **Save design**. Later saves in the same workspace update that account's copy. MySQL stores the name and a versioned list of confirmed editor commands. Opening saved designs from the interface is a future step.
 
 ### Camera controls
 
@@ -149,6 +187,8 @@ With a visible model, open **Print preparation** to preview the geometry and try
 
 Run `npm ci` from the repository root, then `npm run build`, `npm run lint`, or `npm test`. The production build writes the site to `dist`. The standalone build uses the local chat preview by default. Compose enables the chat API in its frontend build. Run `npm ci` and `npm run build` from `backend` to compile Express separately.
 
+Run `npm run test:auth` from `backend` with a test MySQL database and permission to create temporary tables. The suite uses a temporary users table and simulated Google and mail providers.
+
 ## Screen reader testing
 
 The editor uses semantic HTML, labeled fields, keyboard controls, and ARIA status messages. The user's screen reader provides speech. Camera feedback uses `role="status"` and `aria-atomic="true"` so a screen reader can announce the full update while focus stays on the control.
@@ -158,7 +198,7 @@ The editor uses semantic HTML, labeled fields, keyboard controls, and ARIA statu
 3. Open **Print preparation**, clear the layer height, then try zero and a positive value. Check that the validation messages are announced and that the settings summary updates after correction.
 4. Toggle the cuboid selection, send a chat message, and return home. Listen for the selection state, the addition to the chat log, and the new page heading. Focus moves to the heading when you change pages.
 5. Activate **Rotate left**, **Zoom in**, and **Reset view** with the keyboard. Listen for the angle and distance while focus stays on the button. Try several rapid presses, then drag or scroll. The announcement should describe the last interaction. Automatic refitting after dimension or window-size changes should preserve the last interaction description. Repeat in print preparation, which uses the same viewport.
-6. Use **Workspace sections** to reach **Properties**. Enter moves focus to the heading, then Tab reaches the model controls when a model is selected. Try **Design chat** to reach the **Start with your idea.** heading and then the message field. Check **Models** and **3D viewport** similarly. Target headings use `tabIndex={-1}` so they can receive focus through a link without adding extra Tab stops.
+6. Use **Workspace sections** to reach **Models** and select a model. Continue to the viewport to reach the transform controls. Try **Design chat** to reach the **Start with your idea.** heading and then the message field. Check **Shapes**, **Combine shapes**, and **3D viewport** similarly. Target headings use `tabIndex={-1}` so they can receive focus through a link without adding extra Tab stops.
 
 Manual NVDA checks have confirmed dimension updates, field errors, camera feedback, and section navigation on the development machine. A full keyboard and screen reader walkthrough across all three pages is still pending. Build and lint checks cover code quality. Screen reader behavior requires testing in a browser. [Download NVDA](https://www.nvaccess.org/download/) or consult the [NVDA User Guide](https://download.nvaccess.org/documentation/userGuide.html).
 

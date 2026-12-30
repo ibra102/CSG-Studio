@@ -7,17 +7,23 @@
     "node": ">=24"
   },
   "scripts": {
+    "test:auth": "node --env-file-if-exists=.env --test tests/auth.test.ts",
+    "db:google": "node --env-file-if-exists=.env scripts/setup-google.ts",
+    "db:designs": "node --env-file-if-exists=.env scripts/setup-designs.ts",
     "dev": "node --env-file-if-exists=.env --watch src/server.ts",
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/server.js"
   },
   "dependencies": {
     "express": "^5.1.0",
-    "mysql2": "^3.26.6"
+    "google-auth-library": "^11.4.1",
+    "mysql2": "^3.26.6",
+    "nodemailer": "^11.4.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
     "@types/node": "^24.13.3",
+    "@types/nodemailer": "^8.0.2",
     "typescript": "~6.0.2"
   }
 }

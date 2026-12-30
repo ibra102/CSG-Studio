@@ -61,6 +61,12 @@ services:
       MYSQL_PORT: "3306"
       MYSQL_SSL_CA: /run/csg-mysql-ca/mysql-ca.pem
       MYSQL_SSL_VERIFY_IDENTITY: "true"
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
     volumes:
       - mysql-ca:/run/csg-mysql-ca:ro
     depends_on:

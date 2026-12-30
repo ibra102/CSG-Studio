@@ -49,6 +49,10 @@ export class CadClient {
 
   getView = (): CadView => this.view;
 
+  exportDesign() {
+    return { version: 1, commands: structuredClone(this.journal) };
+  }
+
   private publish(view: CadView): void {
     this.view = view;
     this.listeners.forEach(listener => listener());

@@ -9,7 +9,11 @@ import { buildRenderMesh } from "./render-mesh.ts";
 import type { CadCommand, CadOutcome, ObjectId, Primitive, SceneObject, SceneSnapshot, Triple } from "./types.ts";
 import { failure } from "./messages.ts";
 
-type Model = Omit<SceneObject, "preview" | "triangles" | "volume"> & { mesh: TriangleMesh };
+type Model = Omit<SceneObject, "preview" | "triangles" | "volume" | "canResetRotation"> & {
+  mesh: TriangleMesh;
+  // Keep a version with the same moves and resizes, but without the rotations.
+  unrotated?: TriangleMesh;
+};
 type ModelState = { objects: readonly Model[]; selection: readonly ObjectId[] };
 type Draft = { state: ModelState; serial: number };
 type EditingCommand = Exclude<CadCommand, { type: "demo" | "undo" | "redo" | "inspect" }>;
@@ -71,11 +75,12 @@ function checkMesh(mesh: TriangleMesh): void {
   }
 }
 
-function pivotOf(mesh: TriangleMesh): [number, number, number] {
+function pivotOf(mesh: TriangleMesh, anchor: "center" | "base" = "center"): [number, number, number] {
   const bounds = getBoundingBox(mesh);
   if (!bounds) return [0, 0, 0];
   const { min, max } = bounds;
-  return [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2];
+  const y = anchor === "base" ? min[1] : (min[1] + max[1]) / 2;
+  return [(min[0] + max[0]) / 2, y, (min[2] + max[2]) / 2];
 }
 
 function selectedObject(state: ModelState, id: ObjectId): Model {
@@ -137,26 +142,38 @@ function applyEdit(draft: Draft, command: EditingCommand): ObjectId | undefined 
       };
       return;
     }
+    case "resetRotation": {
+      const { id, unrotated } = selectedObject(draft.state, command.id);
+      if (!unrotated) reject("This model has no rotation to reset.");
+      replace(draft, id, { mesh: unrotated, unrotated: undefined, revision: ++draft.serial });
+      return;
+    }
     case "translate":
     case "rotate":
     case "scale": {
-      const { id, mesh } = selectedObject(draft.state, command.id);
+      const model = selectedObject(draft.state, command.id);
+      const { id, mesh } = model;
+      let unrotated = model.unrotated;
       if (mesh.triangles.length === 0) reject("An empty result has no geometry to transform.");
       let transformed: TriangleMesh;
       if (command.type === "translate") {
         if (command.unit !== "mm") reject("Translation must use millimeters.");
-        transformed = translateMesh(mesh, vector(command.offset, MAX_POSITION_MM, "Offset"));
+        const offset = vector(command.offset, MAX_POSITION_MM, "Offset");
+        transformed = translateMesh(mesh, offset);
+        if (unrotated) unrotated = translateMesh(unrotated, offset);
       } else if (command.type === "rotate") {
         if (command.unit !== "deg") reject("Rotation must use degrees.");
         const angle = numberIn(command.angle, -360, 360, "Angle");
         transformed = rotateMesh(mesh, command.axis, angle * Math.PI / 180, pivotOf(mesh));
+        unrotated ??= mesh;
       } else {
         const factors = vector(command.factors, 1000, "Scale factor");
         if (factors.some(factor => Math.abs(factor) < 0.001)) reject("Each scale factor needs a magnitude of at least 0.001.");
-        transformed = scaleMesh(mesh, factors, pivotOf(mesh));
+        transformed = scaleMesh(mesh, factors, pivotOf(mesh, command.anchor));
+        if (unrotated) unrotated = scaleMesh(unrotated, factors, pivotOf(unrotated, command.anchor));
       }
       checkMesh(transformed);
-      replace(draft, id, { mesh: transformed, revision: ++draft.serial });
+      replace(draft, id, { mesh: transformed, unrotated, revision: ++draft.serial });
       return;
     }
     default: return reject("Unknown editing command.");
@@ -181,13 +198,13 @@ export class CadScene {
   }
 
   private snapshot(state: ModelState, revision: number, canUndo: boolean, canRedo: boolean): SceneSnapshot {
-    const objects = state.objects.map(({ mesh, ...metadata }): SceneObject => {
+    const objects = state.objects.map(({ mesh, unrotated, ...metadata }): SceneObject => {
       let display = this.presentation.get(mesh);
       if (!display) {
         display = { preview: buildRenderMesh(mesh), triangles: mesh.triangles.length, volume: meshSignedVolume(mesh) };
         this.presentation.set(mesh, display);
       }
-      return { ...metadata, ...display };
+      return { ...metadata, ...display, canResetRotation: !!unrotated };
     });
     return { objects, selection: [...state.selection], revision, canUndo, canRedo };
   }
@@ -234,6 +251,12 @@ export class CadScene {
       this.revision += 1;
       const created = scene.objects.find(model => model.id === createdId);
       let message = created ? `${created.name} created.` : history ? "Scene updated." : "";
+      if (command.type === "resetRotation") {
+        message = `Rotation reset for ${selectedObject(this.state, command.id).name}.`;
+      } else if (command.type === "rotate") {
+        const model = selectedObject(this.state, command.id);
+        message = `${model.name} rotated by ${command.angle} degrees around the ${command.axis.toUpperCase()} axis.`;
+      }
       if (created?.triangles === 0) message = `${created.name} has no solid volume. The empty result is in Models.`;
       return { ok: true, scene, message, createdId };
     } catch (error) {

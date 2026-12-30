@@ -35,9 +35,19 @@ export function startSession(request: Request, response: Response, user: Account
   response.cookie(cookieName, token, { ...cookieOptions, maxAge: lifetime })
 }
 
-export function getSession(request: Request, response: Response) {
+export function sessionUser(request: Request) {
   const session = sessions.get(sessionToken(request))
-  response.json({ user: session && session.expiresAt > Date.now() ? session.user : null })
+  return session && session.expiresAt > Date.now() ? session.user : null
+}
+
+export function getSession(request: Request, response: Response) {
+  response.json({ user: sessionUser(request) })
+}
+
+export function revokeUserSessions(userId: string) {
+  for (const [token, session] of sessions) {
+    if (session.user.id === userId) sessions.delete(token)
+  }
 }
 
 export function signOut(request: Request, response: Response) {

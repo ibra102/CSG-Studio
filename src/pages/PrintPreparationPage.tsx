@@ -4,6 +4,7 @@ import type { SceneSnapshot } from '../cad/types'
 type NumericValue = number | ''
 
 type PrintPreparationPageProps = {
+  designName: string
   scene: SceneSnapshot
   layerHeight: NumericValue
   infillDensity: NumericValue
@@ -15,6 +16,7 @@ type PrintPreparationPageProps = {
 const settingInputClassName = 'w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 font-mono text-xl tabular-nums transition-colors hover:border-stone-400 focus:border-lime-700 focus:bg-white aria-invalid:border-red-600'
 
 function PrintPreparationPage({
+  designName,
   scene,
   layerHeight,
   infillDensity,
@@ -69,9 +71,9 @@ function PrintPreparationPage({
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <section aria-labelledby="print-model-title" className="min-w-0 overflow-hidden rounded-2xl border border-[#26382c] bg-[#17221c] text-stone-100">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#c8f17b]" />
-                <h2 id="print-model-title" className="text-sm font-medium">Model preview</h2>
+                <h2 id="print-model-title" className="min-w-0 break-words text-sm font-medium">{designName}</h2>
               </div>
               <span className="rounded-md border border-white/15 px-2 py-1 font-mono text-[10px] text-stone-300">Scene / mm</span>
             </div>

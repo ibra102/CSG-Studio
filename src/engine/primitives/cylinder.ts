@@ -1,3 +1,8 @@
+import { rememberConstruction } from "../csg/construction.ts";
+import { dyadic, times } from "../math/dyadic.ts";
+import { exactPoint, integerCoefficients, roundPoint } from "../math/homogeneous.ts";
+import type { ExactPoint } from "../math/homogeneous.ts";
+import { circleDirection } from "./circle.ts";
 import { requirePrimitiveDimension, requireSegmentCount } from "../math/tolerance.ts";
 import { triangulateQuad } from "../mesh/triangulation.ts";
 import type { Point3D, Triangle, TriangleMesh } from "../mesh/types.ts";
@@ -9,24 +14,22 @@ export function validateCylinderDimensions(radius: number, height: number, radia
 }
 
 export function generateCylinderVertices(radius: number, height: number, radialSegments: number): Point3D[] {
+  return cylinderPoints(radius, height, radialSegments).map(roundPoint);
+}
+
+function cylinderPoints(radius: number, height: number, radialSegments: number): ExactPoint[] {
   validateCylinderDimensions(radius, height, radialSegments);
-  const vertices: Point3D[] = [];
+  const size = dyadic(radius);
+  const one = dyadic(1);
   const halfHeight = height / 2;
-
-  for (let i = 0; i < radialSegments; i += 1) {
-    const angle = (2 * Math.PI * i) / radialSegments;
-    const x = radius * Math.cos(angle);
-    const z = radius * Math.sin(angle);
-    vertices.push([x, -halfHeight, z]);
-  }
-
-  for (let i = 0; i < radialSegments; i += 1) {
-    const [x, , z] = vertices[i];
-    vertices.push([x, halfHeight, z]);
-  }
-
-  vertices.push([0, -halfHeight, 0], [0, halfHeight, 0]);
-  return vertices;
+  const ring = Array.from({ length: radialSegments }, (_, i) =>
+    circleDirection(i, radialSegments).map(value => times(size, dyadic(value))));
+  const points = [-halfHeight, halfHeight].flatMap(y => {
+    const elevation = dyadic(y);
+    return ring.map(([x, z]) => integerCoefficients(x, elevation, z, one));
+  });
+  points.push(exactPoint([0, -halfHeight, 0]), exactPoint([0, halfHeight, 0]));
+  return points;
 }
 
 export function generateCylinderSideTriangles(radialSegments: number): Triangle[] {
@@ -66,9 +69,12 @@ export function generateCylinderTopTriangles(radialSegments: number): Triangle[]
 }
 
 export function cylinder(radius: number = 1, height: number = 2, radialSegments: number = 16): TriangleMesh {
-  const vertices = generateCylinderVertices(radius, height, radialSegments);
+  const points = cylinderPoints(radius, height, radialSegments);
+  const vertices = points.map(roundPoint);
   const sides = generateCylinderSideTriangles(radialSegments);
   const bottom = generateCylinderBottomTriangles(radialSegments);
   const top = generateCylinderTopTriangles(radialSegments);
-  return { vertices, triangles: [...sides, ...bottom, ...top] };
+  const mesh = { vertices, triangles: [...sides, ...bottom, ...top] };
+  rememberConstruction(mesh, { points, planes: [] });
+  return mesh;
 }

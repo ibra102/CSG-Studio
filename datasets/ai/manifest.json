@@ -1,0 +1,297 @@
+{
+  "seed": 20261231,
+  "splitCounts": {
+    "train": 1200,
+    "validation": 150,
+    "test": 150
+  },
+  "statusBySplit": {
+    "train": {
+      "ok": 1104,
+      "clarify": 48,
+      "unsupported": 48
+    },
+    "validation": {
+      "ok": 138,
+      "clarify": 6,
+      "unsupported": 6
+    },
+    "test": {
+      "ok": 138,
+      "clarify": 6,
+      "unsupported": 6
+    }
+  },
+  "familyCounts": {
+    "cube": {
+      "train": 48,
+      "validation": 6,
+      "test": 6
+    },
+    "cuboid": {
+      "train": 48,
+      "validation": 6,
+      "test": 6
+    },
+    "cylinder": {
+      "train": 48,
+      "validation": 6,
+      "test": 6
+    },
+    "cone": {
+      "train": 48,
+      "validation": 6,
+      "test": 6
+    },
+    "sphere": {
+      "train": 48,
+      "validation": 6,
+      "test": 6
+    },
+    "pyramid": {
+      "train": 48,
+      "validation": 6,
+      "test": 6
+    },
+    "translate": {
+      "train": 64,
+      "validation": 8,
+      "test": 8
+    },
+    "rotate": {
+      "train": 64,
+      "validation": 8,
+      "test": 8
+    },
+    "scale": {
+      "train": 64,
+      "validation": 8,
+      "test": 8
+    },
+    "union": {
+      "train": 56,
+      "validation": 7,
+      "test": 7
+    },
+    "intersection": {
+      "train": 56,
+      "validation": 7,
+      "test": 7
+    },
+    "difference": {
+      "train": 56,
+      "validation": 7,
+      "test": 7
+    },
+    "hollowCylinder": {
+      "train": 88,
+      "validation": 11,
+      "test": 11
+    },
+    "drilledBlock": {
+      "train": 88,
+      "validation": 11,
+      "test": 11
+    },
+    "plateWithHoles": {
+      "train": 88,
+      "validation": 11,
+      "test": 11
+    },
+    "multiStepMount": {
+      "train": 88,
+      "validation": 11,
+      "test": 11
+    },
+    "existingObject": {
+      "train": 104,
+      "validation": 13,
+      "test": 13
+    },
+    "clarify": {
+      "train": 48,
+      "validation": 6,
+      "test": 6
+    },
+    "unsupported": {
+      "train": 48,
+      "validation": 6,
+      "test": 6
+    }
+  },
+  "verifiedExecutions": 1380,
+  "verifiedBoundingBoxes": 1380,
+  "verifiedVolumes": 1380,
+  "rejectedCount": 33,
+  "rejectionsByReason": {
+    "duplicate-design": 14,
+    "duplicate-prompt": 19
+  },
+  "rejected": [
+    {
+      "family": "cube",
+      "instruction": "I need a cube with 81 mm edges, centered at the origin.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "I need a cube with 133 mm edges, centered at the origin.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "cube",
+      "instruction": "Create a cube with 187 mm edges.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "Create a cube with 12 mm edges.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "Create a cube with 125 mm edges.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "cube",
+      "instruction": "Add a cube with 113 mm edges.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "I need a cube with 130 mm edges, centered at the origin.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "Add a cube with 81 mm edges.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "I need a cube with 173 mm edges, centered at the origin.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "cube",
+      "instruction": "Add a cube with 173 mm edges.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "I need a cube with 44 mm edges, centered at the origin.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "Add a cube with 154 mm edges.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "I need a cube with 177 mm edges, centered at the origin.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "cube",
+      "instruction": "Add a cube with 31 mm edges.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "sphere",
+      "instruction": "Create a 18 mm diameter sphere with 12 segments around and 6 from pole to pole.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "sphere",
+      "instruction": "I need a 84 mm diameter sphere with 8 segments around and 6 from pole to pole, centered at the origin.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "sphere",
+      "instruction": "Create a 20 mm diameter sphere with 12 segments around and 4 from pole to pole.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "sphere",
+      "instruction": "Add a 84 mm diameter sphere with 8 segments around and 8 from pole to pole.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "sphere",
+      "instruction": "Create a 46 mm diameter sphere with 16 segments around and 6 from pole to pole.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "rotate",
+      "instruction": "Create an eight-segment cylinder with radius 21 mm and height 58 mm. Rotate it 90 degrees about Z.",
+      "reason": "duplicate-design"
+    },
+    {
+      "family": "existingObject",
+      "instruction": "Rotate the existing Blank 90 degrees about the Y axis through its center.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "existingObject",
+      "instruction": "Scale the existing Mounting block by X 2, Y 1.5, Z 2, using its center as the anchor.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "existingObject",
+      "instruction": "Give the existing Base a -60-degree turn around its center on X.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "existingObject",
+      "instruction": "Rotate the existing Spacer 90 degrees about the X axis through its center.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "clarify",
+      "instruction": "Add a box 91 mm wide and 94 mm high.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "clarify",
+      "instruction": "Put a symmetric row of 4 mm diameter through-holes in a 12 mm wide plate.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "clarify",
+      "instruction": "Add a box 47 mm wide and 50 mm high.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "clarify",
+      "instruction": "Add a box 39 mm wide and 42 mm high.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "clarify",
+      "instruction": "Build a regular pyramid 43 mm tall with a 10 mm base circumradius.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "clarify",
+      "instruction": "I need a cylinder with a 98 mm diameter and eight sides.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "unsupported",
+      "instruction": "Import my local OBJ mesh and scale it to 32 mm wide.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "unsupported",
+      "instruction": "Cut a standard helical screw thread along a 106 mm shaft.",
+      "reason": "duplicate-prompt"
+    },
+    {
+      "family": "unsupported",
+      "instruction": "Create a 89 mm cube and apply a 2 mm constant-radius fillet to every edge.",
+      "reason": "duplicate-prompt"
+    }
+  ]
+}

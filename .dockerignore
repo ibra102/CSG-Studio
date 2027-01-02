@@ -19,3 +19,6 @@ coverage
 **/*.key
 *.md
 compose*.yaml
+
+# The optional inference service has its own build context filter.
+ai-service/

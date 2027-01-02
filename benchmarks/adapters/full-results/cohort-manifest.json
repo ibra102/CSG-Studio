@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "model": "ricemonster/Text-to-CadQuery-Qwen2.5-1.5B",
+  "revision": "c681b5856f8356146c1481881925017884e2d530",
+  "tokenizer_sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+  "adapter_weights": {
+    "english": "128d82caa779d71046fa597385f7edc71a36eda1df8643fc2ec711689d9595f8",
+    "bilingual": "3e0b74babc35c32876889ba35a882bbee9d821871640cc7e29c46eca82030166"
+  },
+  "requests_sha256": "fdd09a675ed9234c8886a34a65e6dfa7b8cd0a21705784c740705509c9fbd89f",
+  "cases_sha256": "f12345da6537f0a9e64db015a1f2cc64f1955c2e97e3c6af60fe206f1da066b4",
+  "protocol_sha256": "700ed068a0306005cf0e4fda81e5acd53e2ae0a262e3b61ebe8c8f71dd8488e6",
+  "template_sha256": "48034e8d7e2eb2cd922209d325598fc5582d03f60323e968819c89b0d14e3dbd",
+  "settings": {
+    "device": "cuda",
+    "precision": "float16",
+    "loading": "4bit",
+    "max_new_tokens": 512,
+    "cpu_threads": 4,
+    "batch_size": 1,
+    "decoding": "greedy",
+    "eos_token_id": 151645,
+    "pad_token_id": 151643
+  },
+  "case_counts": {
+    "en": 150,
+    "ar": 60
+  },
+  "source_sha256": {
+    "en": "91e8bbd2ecd5a6094072059fc48c0ec4324b0361ac6e9eb2511a57211fe48312",
+    "ar": "0a1f898f6df18f3c8db101daabef4389209e67a2d6759912cf033a662b7e3e06"
+  },
+  "split_audit": {
+    "normalized_prompt_collisions": [],
+    "exact_executable_scene_plan_collisions": []
+  }
+}

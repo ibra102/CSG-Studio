@@ -1,6 +1,9 @@
+import { summarizeAIScene } from "../ai/scene-context.ts";
+import type { AIPlan } from "../ai/plan.ts";
+import { initialBoxCommand } from "./settings.ts";
 import { failure } from "./messages.ts";
 import { emptyScene } from "./types.ts";
-import type { CadCommand, CadOutcome, CadReply, CadRequest, SceneSnapshot } from "./types.ts";
+import type { CadCommand, CadJournalEntry, CadOutcome, CadReply, CadRequest, SceneSnapshot } from "./types.ts";
 
 export type CadTransport = {
   listen(reply: (message: CadReply) => void, error: () => void): void;
@@ -27,15 +30,16 @@ export type CadView = {
   notice: CadOutcome | null;
 };
 
-type Pending = { id: number; command: CadCommand; settle: (outcome: CadOutcome) => void };
+type Pending = { id: number; command: CadJournalEntry; settle: (outcome: CadOutcome) => void };
 
 export class CadClient {
   private readonly createTransport: () => CadTransport;
-  private readonly journal: CadCommand[] = [];
+  private readonly journal: CadJournalEntry[] = [];
   private readonly listeners = new Set<() => void>();
   private transport: CadTransport | undefined;
   private pending: Pending | undefined;
   private requestId = 0;
+  private initialized = false;
   private view: CadView = { scene: emptyScene, busy: false, notice: null };
 
   constructor(createTransport: () => CadTransport = browserTransport) {
@@ -51,6 +55,23 @@ export class CadClient {
 
   exportDesign() {
     return { version: 1, commands: structuredClone(this.journal) };
+  }
+
+  captureAIScene() {
+    if (!this.initialized || this.view.busy) return null;
+    const snapshot = this.view.scene;
+    const replay = structuredClone([initialBoxCommand, ...this.journal]);
+    return { revision: snapshot.revision, scene: summarizeAIScene(snapshot, replay) };
+  }
+
+  applyAIPlan(plan: Extract<AIPlan, { status: "ok" }>, expectedRevision: number): Promise<CadOutcome> {
+    if (!this.initialized || this.view.scene.revision !== expectedRevision) {
+      return Promise.resolve({ ok: false, code: "CANCELLED", message: "The scene changed. Send the request again." });
+    }
+    if (this.view.busy) {
+      return Promise.resolve({ ok: false, code: "CANCELLED", message: "Wait for the current CAD operation to finish." });
+    }
+    return this.send({ type: "applyAIPlan", plan });
   }
 
   private publish(view: CadView): void {
@@ -69,12 +90,19 @@ export class CadClient {
     if (!pending) return;
     this.pending = undefined;
     if (fatal) this.stop();
-    if (outcome.ok && pending.command.type !== "inspect") this.journal.push(pending.command);
+    if (outcome.ok) {
+      this.initialized = true;
+      if (pending.command.type !== "inspect") this.journal.push(pending.command);
+    }
     this.publish({ scene: outcome.ok ? outcome.scene : this.view.scene, busy: false, notice: outcome });
     pending.settle(outcome);
   }
 
   dispatch(command: CadCommand): Promise<CadOutcome> {
+    return this.send(command);
+  }
+
+  private send(command: CadJournalEntry): Promise<CadOutcome> {
     // A newer command supersedes work that has not been acknowledged by this client.
     if (this.pending) this.cancel();
     return new Promise(resolve => {

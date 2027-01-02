@@ -1,0 +1,4 @@
+services:
+  ai-inference:
+    volumes:
+      - "${CSG_AI_ADAPTER_PATH:-./ai-service/local-adapter}:/adapter:ro,Z"

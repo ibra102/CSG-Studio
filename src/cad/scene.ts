@@ -3,11 +3,13 @@ import {
   pyramid, rotateMesh, scaleMesh, sphere, translateMesh, union, validateMesh,
 } from "../engine/geometry.ts";
 import type { TriangleMesh } from "../engine/geometry.ts";
-import { MAX_POSITION_MM, MAX_RADIAL_SEGMENTS, MAX_SIZE_MM, MAX_SPHERE_HEIGHT, MAX_SPHERE_WIDTH, MIN_SIZE_MM, interactiveBudget } from "./settings.ts";
+import { MAX_POSITION_MM, MAX_RADIAL_SEGMENTS, MAX_SIZE_MM, MAX_SPHERE_HEIGHT, MAX_SPHERE_WIDTH, MIN_SIZE_MM, initialBoxCommand, interactiveBudget } from "./settings.ts";
 import { demos, runDemo } from "./demos.ts";
 import { buildRenderMesh } from "./render-mesh.ts";
-import type { CadCommand, CadOutcome, ObjectId, Primitive, SceneObject, SceneSnapshot, Triple } from "./types.ts";
+import type { CadCommand, CadJournalEntry, CadOutcome, ObjectId, Primitive, SceneObject, SceneSnapshot, Triple } from "./types.ts";
 import { failure } from "./messages.ts";
+import { executePlanSteps } from "../ai/apply-plan.ts";
+import { AIPlanValidationError, validateAIPlan } from "../ai/plan.ts";
 
 type Model = Omit<SceneObject, "preview" | "triangles" | "volume" | "canResetRotation"> & {
   mesh: TriangleMesh;
@@ -184,14 +186,14 @@ export class CadScene {
   private state: ModelState = { objects: [], selection: [] };
   private serial = 0;
   private revision = 0;
-  private readonly past: ModelState[] = [];
-  private readonly future: ModelState[] = [];
-  private readonly presentation = new WeakMap<TriangleMesh, Pick<SceneObject, "preview" | "volume" | "triangles">>();
+  private past: ModelState[] = [];
+  private future: ModelState[] = [];
+  private presentation = new WeakMap<TriangleMesh, Pick<SceneObject, "preview" | "volume" | "triangles">>();
 
   constructor(withInitialBox = true) {
     if (withInitialBox) {
       const draft = { state: this.state, serial: this.serial };
-      applyEdit(draft, { type: "create", unit: "mm", name: "Box 01", primitive: { kind: "cuboid", width: 50, height: 30, depth: 20 } });
+      applyEdit(draft, initialBoxCommand);
       this.state = draft.state;
       this.serial = draft.serial;
     }
@@ -207,6 +209,58 @@ export class CadScene {
       return { ...metadata, ...display, canResetRotation: !!unrotated };
     });
     return { objects, selection: [...state.selection], revision, canUndo, canRedo };
+  }
+
+  executeJournalEntry(entry: CadJournalEntry): CadOutcome {
+    return entry?.type === "applyAIPlan" ? this.executeAIPlan(entry.plan) : this.execute(entry);
+  }
+
+  private executeAIPlan(input: unknown): CadOutcome {
+    let plan;
+    try {
+      plan = validateAIPlan(input, this.state);
+    } catch (error) {
+      if (!(error instanceof AIPlanValidationError)) throw error;
+      return failure("INVALID_COMMAND", "The plan is invalid for this scene.");
+    }
+    if (plan.status !== "ok") return failure("INVALID_COMMAND", "The plan has no CAD commands.");
+
+    const staged = new CadScene(false);
+    staged.state = this.state;
+    staged.serial = this.serial;
+    staged.revision = this.revision;
+    staged.past = [...this.past];
+    staged.future = [...this.future];
+    // Meshes and their display snapshots are immutable. Only the staging scene's state and history change.
+    staged.presentation = this.presentation;
+    const result = executePlanSteps(plan, staged.snapshot(staged.state, staged.revision, !!staged.past.length, !!staged.future.length),
+      command => staged.execute(command));
+    if (!result.ok) {
+      return { ok: false, code: result.cadCode, message: `Plan step ${result.stepIndex + 1} failed. ${result.message}` };
+    }
+
+    const first = plan.steps[0].type;
+    const nativeHistory = plan.steps.length === 1 && (first === "undo" || first === "redo");
+    const hasEdit = plan.steps.some(step => step.type !== "select" && step.type !== "inspect");
+    if (nativeHistory) {
+      this.past = staged.past;
+      this.future = staged.future;
+    } else if (hasEdit) {
+      this.recordEdit();
+    }
+    this.state = staged.state;
+    this.serial = staged.serial;
+    this.revision += 1;
+    return {
+      ok: true, message: "Design plan applied.",
+      scene: { ...result.scene, revision: this.revision, canUndo: !!this.past.length, canRedo: !!this.future.length },
+    };
+  }
+
+  private recordEdit(): void {
+    this.past.push(this.state);
+    if (this.past.length > historyLimit) this.past.shift();
+    this.future.length = 0;
   }
 
   execute(command: CadCommand): CadOutcome {
@@ -241,11 +295,7 @@ export class CadScene {
       const history = command.type !== "select";
       // Finish producing the display snapshot before changing authoritative state or undo history.
       const scene = this.snapshot(draft.state, this.revision + 1, history || !!this.past.length, !history && !!this.future.length);
-      if (history) {
-        this.past.push(this.state);
-        if (this.past.length > historyLimit) this.past.shift();
-        this.future.length = 0;
-      }
+      if (history) this.recordEdit();
       this.state = draft.state;
       this.serial = draft.serial;
       this.revision += 1;

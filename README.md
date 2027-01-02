@@ -1,6 +1,6 @@
 ﻿# CSG Studio — Accessible 3D Editor
 
-CSG Studio is a web-based 3D design and print preparation project. Create and transform solid primitives, combine them with Boolean operations, and inspect the results in a Three.js viewport. The editor provides keyboard and screen reader access to model and camera information. AI-assisted design, slicing, and G-code export are planned. See [the project brief](PROJECT_BRIEF.md) for the full scope.
+CSG Studio is a web-based 3D design and print preparation project. Create and transform solid primitives, combine them with Boolean operations, and inspect the results in a Three.js viewport. The editor provides keyboard and screen reader access to model and camera information. The editor supports optional AI-assisted design. Slicing and G-code export are planned. See [the project brief](PROJECT_BRIEF.md) for the full scope.
 
 The English interface is built with React, TypeScript, Vite, and Tailwind CSS. The home page introduces the workflow, accessibility features, and proposed companion app with a static SVG illustration. On wide screens, the shape and model controls appear beside the 3D viewport. On smaller screens, the panels stack vertically.
 
@@ -25,6 +25,8 @@ Once the services are healthy, Compose prints the ready banner with the URL. The
 | `docker compose ps` | Show the state and health of the services |
 | `docker compose logs -f` | Follow logs from all services |
 | `docker compose down` | Stop and remove the containers and project network while retaining the named volumes |
+
+The [optional AI inference service](ai-service/README.md) powers Design Chat. The regular editor starts without model downloads.
 
 ### How the containers connect
 
@@ -173,11 +175,11 @@ Drag to orbit and scroll to zoom. On a touchscreen, drag with one finger to orbi
 
 **Last camera interaction** reports the horizontal angle, elevation, and distance. The horizontal reference angles are 0° for front, 90° for right, 180° for back, and 270° for left. The description updates after a 300 ms pause to group rapid inputs. Geometry changes and window resizing refit the camera. When WebGL is unavailable, the editor reports that the preview is unavailable and keeps the other controls accessible.
 
-### Design chat
+### Design Chat
 
-Select a single box or cube and send **Describe my box** to get its current bounding-box dimensions. Send **Set box width to 80 mm** to scale it along X. Positive decimals are supported. Invalid widths produce a correction hint.
+Sign in, open the editor, and describe a CAD edit in English or Arabic. Try **Create a cube with 20 mm sides** or **أنشئ مكعبًا طول ضلعه ٢٠ مم**. Review the ordered CAD commands, then choose **Apply plan** or **Discard plan**. An applied edit is one undoable action. If the scene changes before confirmation, discard the expired plan and send a new request. Clarification and unsupported requests appear in the conversation. Each send uses the current instruction and scene. Leaving the editor clears the conversation.
 
-**Send request** posts to `/api/chat`. The editor adds the message to the conversation after Express acknowledges it and keeps the draft if delivery fails. Enter inserts a new line. To send with the keyboard, Tab to the button and press Enter or Space. Leaving the editor or reloading the page clears the conversation.
+To enable chat in Docker, add [the inference Compose profile](ai-service/README.md#optional-docker-compose) and configure a local adapter. Express uses the AI service over the Compose network. For native development, run FastAPI on loopback and set `CSG_AI_SERVICE_URL` in `backend/.env`. The manual CAD tools remain available while inference is disabled, busy or offline.
 
 ### Print preparation
 
@@ -185,7 +187,7 @@ With a visible model, open **Print preparation** to preview the geometry and try
 
 ## Build and test locally
 
-Run `npm ci` from the repository root, then `npm run build`, `npm run lint`, or `npm test`. The production build writes the site to `dist`. The standalone build uses the local chat preview by default. Compose enables the chat API in its frontend build. Run `npm ci` and `npm run build` from `backend` to compile Express separately.
+Run `npm ci` from the repository root, then `npm run build`, `npm run lint`, or `npm test`. The production build writes the site to `dist`. Run `npm ci`, `npm run build`, and `npm run test:chat` from `backend` for the Express build and mocked inference-proxy tests. The [Design Chat integration report](DESIGN_CHAT_INTEGRATION.md) covers browser and real-adapter verification.
 
 Run `npm run test:auth` from `backend` with a test MySQL database and permission to create temporary tables. The suite uses a temporary users table and simulated Google and mail providers.
 
@@ -194,7 +196,7 @@ Run `npm run test:auth` from `backend` with a test MySQL database and permission
 The editor uses semantic HTML, labeled fields, keyboard controls, and ARIA status messages. The user's screen reader provides speech. Camera feedback uses `role="status"` and `aria-atomic="true"` so a screen reader can announce the full update while focus stays on the control.
 
 1. Start NVDA on Windows, open the site in a browser, and enter the editor. Use Tab and Shift+Tab to check the names, focus indicators, and operation of buttons and fields. Narrow the browser window to check the stacked layout.
-2. Create a cuboid, then send **Describe my box** in Design Chat. Listen for the dimensions in the chat log.
+2. With inference enabled and an active session, send **Create a cube with 20 mm sides** in Design Chat. Read the proposed commands, apply the plan, then undo it.
 3. Open **Print preparation**, clear the layer height, then try zero and a positive value. Check that the validation messages are announced and that the settings summary updates after correction.
 4. Toggle the cuboid selection, send a chat message, and return home. Listen for the selection state, the addition to the chat log, and the new page heading. Focus moves to the heading when you change pages.
 5. Activate **Rotate left**, **Zoom in**, and **Reset view** with the keyboard. Listen for the angle and distance while focus stays on the button. Try several rapid presses, then drag or scroll. The announcement should describe the last interaction. Automatic refitting after dimension or window-size changes should preserve the last interaction description. Repeat in print preparation, which uses the same viewport.
@@ -216,7 +218,7 @@ Full pages live in `src/pages` and shared interface components in `src/component
 | `src/pages/PrintPreparationPage.tsx` | Reuses the scene viewport and validates draft print settings. |
 | `src/components/SceneViewport.tsx` | Renders the CAD scene with Three.js and manages camera controls and rendering resources. |
 | `src/components/ModelPreview.tsx` | Draws the static SVG illustration on the home page. |
-| `src/components/DesignChat.tsx` | Manages the draft and local message history, announces new messages, and restores focus after sending. |
+| `src/components/DesignChat.tsx` | Requests plans, shows clarification and unsupported text, and handles review, confirmation, and stale scenes. |
 | `src/index.css` | Defines global styles. Components apply Tailwind utilities through `className`. |
 | `src/App.css` | Preserves earlier styles for reference. |
 | `backend/src/server.ts` | Starts the Express API and serves the health and readiness checks. |

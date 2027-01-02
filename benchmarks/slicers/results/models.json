@@ -1,0 +1,176 @@
+[
+  {
+    "model": "calibration-cube",
+    "file": "calibration-cube.stl",
+    "sha256": "d782f3a78928c4e9fa74636449c3cb57eaf2c52ee54c8f7a9448ff9f0191bdf8",
+    "bytes": 684,
+    "offsetMm": [
+      110,
+      110,
+      10
+    ],
+    "boundsMm": {
+      "min": [
+        100,
+        100,
+        0
+      ],
+      "max": [
+        120,
+        120,
+        20
+      ]
+    },
+    "triangleCount": 12,
+    "sourceVolumeMm3": 8000,
+    "encodedVolumeMm3": 8000,
+    "maxVertexErrorMm": 0,
+    "maxExtentErrorMm": 0,
+    "relativeVolumeError": 0
+  },
+  {
+    "model": "hollow-cylinder",
+    "file": "hollow-cylinder.stl",
+    "sha256": "76041e712aa4b29570ebeabb763afd49b5769eee91dd09e2f7407a1fa3377833",
+    "bytes": 19284,
+    "offsetMm": [
+      110,
+      110,
+      11
+    ],
+    "boundsMm": {
+      "min": [
+        96,
+        96,
+        0
+      ],
+      "max": [
+        124,
+        124,
+        22
+      ]
+    },
+    "triangleCount": 384,
+    "sourceVolumeMm3": 6616.111631249975,
+    "encodedVolumeMm3": 6616.113331345841,
+    "maxVertexErrorMm": 0.0000043122598446603924,
+    "maxExtentErrorMm": 0,
+    "relativeVolumeError": 2.569629959925379e-7
+  },
+  {
+    "model": "two-through-holes",
+    "file": "two-through-holes.stl",
+    "sha256": "b9c4c811ef17abcc04683de1f1774e4bd79901739d5402fb9fb695dae4f1acdc",
+    "bytes": 10684,
+    "offsetMm": [
+      110,
+      110,
+      9
+    ],
+    "boundsMm": {
+      "min": [
+        90,
+        96,
+        0
+      ],
+      "max": [
+        130,
+        124,
+        18
+      ]
+    },
+    "triangleCount": 212,
+    "sourceVolumeMm3": 17867.898536572076,
+    "encodedVolumeMm3": 17867.89829141088,
+    "maxVertexErrorMm": 0.0000053935189510524414,
+    "maxExtentErrorMm": 0,
+    "relativeVolumeError": 1.3720762859215085e-8
+  },
+  {
+    "model": "mechanical-bracket",
+    "file": "mechanical-bracket.stl",
+    "sha256": "18b1dea99e5a5c95aa1240c041dc4c31bc6fac804c696bc49724f91b2607df13",
+    "bytes": 21084,
+    "offsetMm": [
+      110,
+      110,
+      0
+    ],
+    "boundsMm": {
+      "min": [
+        91,
+        98,
+        0
+      ],
+      "max": [
+        129,
+        122,
+        30
+      ]
+    },
+    "triangleCount": 420,
+    "sourceVolumeMm3": 8343.607301682116,
+    "encodedVolumeMm3": 8343.607334716944,
+    "maxVertexErrorMm": 0.000003453385318081041,
+    "maxExtentErrorMm": 0,
+    "relativeVolumeError": 3.959298000566491e-9
+  },
+  {
+    "model": "overhang-test",
+    "file": "overhang-test.stl",
+    "sha256": "8354a38c0df1868c0d465badcdbbe24bd8c6019580019fcecfbb855adac17adb",
+    "bytes": 1884,
+    "offsetMm": [
+      107,
+      110,
+      0
+    ],
+    "boundsMm": {
+      "min": [
+        95,
+        102,
+        0
+      ],
+      "max": [
+        125,
+        118,
+        24
+      ]
+    },
+    "triangleCount": 36,
+    "sourceVolumeMm3": 5248,
+    "encodedVolumeMm3": 5248,
+    "maxVertexErrorMm": 0,
+    "maxExtentErrorMm": 0,
+    "relativeVolumeError": 0
+  },
+  {
+    "model": "sphere-cylinder",
+    "file": "sphere-cylinder.stl",
+    "sha256": "b979f6db14d13baa4a6c062f607127ab658e90d44f4ecedb647bf0b0c71278ae",
+    "bytes": 11884,
+    "offsetMm": [
+      110,
+      110,
+      15
+    ],
+    "boundsMm": {
+      "min": [
+        100,
+        100,
+        0
+      ],
+      "max": [
+        120,
+        120,
+        30
+      ]
+    },
+    "triangleCount": 236,
+    "sourceVolumeMm3": 5328.825554856642,
+    "encodedVolumeMm3": 5328.825249537966,
+    "maxVertexErrorMm": 0.000003448196158837419,
+    "maxExtentErrorMm": 0,
+    "relativeVolumeError": 5.7295678645985504e-8
+  }
+]

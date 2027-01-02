@@ -1,0 +1,14 @@
+**
+!ai-service/
+!ai-service/Dockerfile
+!ai-service/requirements.txt
+!ai-service/requirements-model.txt
+!ai-service/validate-plan.mts
+!ai-service/csg_inference/
+!ai-service/csg_inference/*.py
+!src/
+!src/ai/
+!src/ai/plan.ts
+!src/cad/
+!src/cad/demos.ts
+!src/cad/settings.ts

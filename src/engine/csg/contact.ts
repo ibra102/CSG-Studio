@@ -2,11 +2,12 @@ import {
   bitWidth, compareCoordinate, dominantAxis, evaluate, exactCrossing, exactPoint, planeThrough, projectedSign, samePoint,
 } from "../math/homogeneous.ts";
 import type { ExactPlane, ExactPoint } from "../math/homogeneous.ts";
-import { boundingBoxesOverlap, getBoundingBox } from "../mesh/measurements.ts";
+import { getBoundingBox } from "../mesh/measurements.ts";
 import type { BoundingBox } from "../mesh/measurements.ts";
 import { getConnectedComponents } from "../mesh/topology.ts";
 import type { Triangle, TriangleMesh } from "../mesh/types.ts";
 import { BooleanBudget, CsgBooleanError } from "./budget.ts";
+import { overlappingPairs } from "./spatial.ts";
 
 type Facet = {
   indices: Triangle;
@@ -136,24 +137,15 @@ export function checkTriangleContacts(
       bounds: getBoundingBox({ vertices: [mesh.vertices[i], mesh.vertices[j], mesh.vertices[k]], triangles: [] })!,
     };
   });
-  // Sweep on X to avoid spending narrow-phase work on separated pairs.
-  const order = faces.map((_, i) => i).sort((a, b) => faces[a].bounds.min[0] - faces[b].bounds.min[0] || a - b);
-  for (let i = 0; i < order.length; i += 1) {
-    const first = order[i];
+  overlappingPairs(faces.map(face => face.bounds), budget, (first, second) => {
     const a = faces[first];
-    for (let j = i + 1; j < order.length; j += 1) {
-      const second = order[j];
-      const b = faces[second];
-      budget.work();
-      if (b.bounds.min[0] > a.bounds.max[0]) break;
-      if (!boundingBoxesOverlap(a.bounds, b.bounds)) continue;
-      budget.work(20);
-      budget.exact(a.bits + b.bits);
-      if (!facetsConflict(a, b)) continue;
-      const code = shell[first] !== shell[second] ? "UNSUPPORTED_TOPOLOGY" : operand ? "INVALID_OPERAND" : "RECONSTRUCTION_FAILED";
-      throw new CsgBooleanError(code, `Triangles ${first} and ${second} have unintended geometric contact.`);
-    }
-  }
+    const b = faces[second];
+    budget.work(20);
+    budget.exact(a.bits + b.bits);
+    if (!facetsConflict(a, b)) return;
+    const code = shell[first] !== shell[second] ? "UNSUPPORTED_TOPOLOGY" : operand ? "INVALID_OPERAND" : "RECONSTRUCTION_FAILED";
+    throw new CsgBooleanError(code, `Triangles ${first} and ${second} have unintended geometric contact.`);
+  });
   const shells = components.map(component => {
     const shellFaces = component.map(face => faces[face]);
     const bounds = getBoundingBox({

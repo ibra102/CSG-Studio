@@ -1,5 +1,8 @@
+import { constructionOf, rememberConstruction } from "../csg/construction.ts";
+import { exactPoint, roundPoint, transformExactPoint } from "../math/homogeneous.ts";
+import { requireSupportedCoordinates } from "../math/tolerance.ts";
 import {
-  applyAffine, multiplyLinear, rotationX, rotationY, rotationZ,
+  multiplyLinear, rotationX, rotationY, rotationZ,
   scaleTransform, transformOrientation, translationTransform,
 } from "../math/affine.ts";
 import type { AffineTransform, Matrix3 } from "../math/affine.ts";
@@ -39,9 +42,15 @@ export function transformMesh(mesh: ReadonlyTriangleMesh, transform: AffineTrans
   const orientation = transformOrientation(transform);
   if (!hasMeshArrays(mesh)) throw new RangeError("Mesh must contain vertex and triangle arrays.");
 
+  const source = constructionOf(mesh);
+  const points = Array.from(mesh.vertices, (point, index) => {
+    requireSupportedCoordinates(point);
+    return transformExactPoint(source?.points[index] ?? exactPoint(point), transform);
+  });
   const originalVertexByPosition = new Map<string, number>();
   const vertices = Array.from(mesh.vertices, (point, index) => {
-    const result = applyAffine(point, transform);
+    const result = roundPoint(points[index]);
+    requireSupportedCoordinates(result);
     const key = result.join(",");
     const previous = originalVertexByPosition.get(key);
     if (previous === undefined) {
@@ -63,7 +72,9 @@ export function transformMesh(mesh: ReadonlyTriangleMesh, transform: AffineTrans
     checkTransformedFace(mesh, vertices, triangle, transform.linear, index);
     return orientation === -1 ? reverseTriangleWinding(triangle) : [a, b, c];
   });
-  return { vertices, triangles };
+  const result = { vertices, triangles };
+  rememberConstruction(result, { points, planes: [] });
+  return result;
 }
 
 export function translateMesh(mesh: ReadonlyTriangleMesh, offset: Readonly<Vector3D>): TriangleMesh {

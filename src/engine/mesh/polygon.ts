@@ -70,6 +70,16 @@ export function project(point: Readonly<Point3D>, axis: number): Point2D {
   return [point[(axis + 1) % 3], point[(axis + 2) % 3]];
 }
 
+export function projectedInteriorsOverlap(a: ConvexPolygon, b: ConvexPolygon): boolean {
+  const { axis, facing } = planeProjection(a.plane);
+  const first = a.vertices.map(polygonPosition);
+  const second = b.vertices.map(polygonPosition);
+  const separated = (boundary: ExactPoint[], test: ExactPoint[], direction: number) =>
+    boundary.some((point, i) => test.every(candidate =>
+      projectedSign(point, boundary[(i + 1) % boundary.length], candidate, axis) !== direction));
+  return !separated(first, second, facing) && !separated(second, first, planeProjection(b.plane).facing);
+}
+
 export function reverseConvexPolygon(polygon: ConvexPolygon, reversedPlane: Plane): ConvexPolygon {
   const reversed = Object.freeze({ vertices: Object.freeze([...polygon.vertices].reverse()), plane: reversedPlane });
   polygonsCreated.add(reversed);
@@ -215,15 +225,6 @@ export function splitConvexPolygon(polygon: ConvexPolygon, context: PolygonSplit
       return { kind: "coplanar", polygon, facing };
     }
     return { kind: "within-tolerance", polygon };
-  }
-  if (equation && tolerance > 0) {
-    const support = exactPlaneEquation(polygon.plane);
-    if (equation[0] * support[1] === equation[1] * support[0] &&
-      equation[1] * support[2] === equation[2] * support[1] &&
-      equation[2] * support[0] === equation[0] * support[2] &&
-      vertices.every(vertex => classifyPointToPlane(plane, vertex.point, tolerance) === "ON_PLANE")) {
-      return { kind: "within-tolerance", polygon };
-    }
   }
   if (!hasBack) return { kind: "front", polygon };
   if (!hasFront) return { kind: "back", polygon };

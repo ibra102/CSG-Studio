@@ -1,176 +1,197 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { CadClient } from '../cad/client.ts'
+import { validateAIPlan, type AIPlan } from '../ai/plan.ts'
+import type { AIScene } from '../ai/scene-context.ts'
+import AIPlanReview from './AIPlanReview.tsx'
 
-type ChatMessage = {
-  id: number
-  text: string
-  modelReply?: string
+type Review = { kind: 'review'; plan: Extract<AIPlan, { status: 'ok' }>; scene: AIScene; revision: number }
+type Reply =
+  | { kind: 'planning' | 'applying' }
+  | { kind: 'notice'; label: string; text: string; error?: boolean }
+  | Review
+type Message = { id: number; instruction: string; reply: Reply }
+
+const messageStyle = 'whitespace-pre-wrap text-start text-sm leading-relaxed [overflow-wrap:anywhere]'
+const button = 'min-h-10 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium disabled:opacity-50'
+const primary = 'min-h-10 rounded-lg bg-[#17221c] px-4 py-2 text-sm font-semibold text-white hover:bg-stone-700 disabled:opacity-50'
+const stale = 'The scene changed after this request. Send it again to get a plan for the current scene.'
+const invalid = 'The model returned an invalid design plan. Please try again.'
+const unavailable = 'The AI service is unavailable. You can still use the manual CAD tools.'
+const timeout = 'The AI service timed out. Try again with a shorter request.'
+
+function errorMessage(status: number, code?: string): string {
+  if (status === 401) return 'Your session expired. Sign in again to use Design Chat.'
+  if (status === 504) return timeout
+  if (status === 502 && code === 'invalid_model_output') return invalid
+  if (status === 422 && code === 'prompt_too_long') return 'The scene and instruction are too large for the model.'
+  if (status === 422) return 'The instruction or scene could not be sent. Check your request and try again.'
+  if (code === 'model_busy') return 'The AI service is processing another request. Try again shortly.'
+  return unavailable
 }
 
-type DesignChatProps = {
-  onBoxRequest: (width?: number) => Promise<string>
-}
-
-const chatApiEnabled = import.meta.env.DEV || import.meta.env.VITE_CHAT_API_ENABLED === 'true'
-
-function DesignChat({ onBoxRequest }: DesignChatProps) {
+function DesignChat({ client, signedIn, revision, cadBusy }: {
+  client: CadClient; signedIn: boolean; revision: number; cadBusy: boolean
+}) {
   const [draft, setDraft] = useState('')
-  const [messages, setMessages] = useState<ChatMessage[]>([])
-  const inputRef = useRef<HTMLTextAreaElement | null>(null)
-  const [sendStatus, setSendStatus] = useState<'idle' | 'sending' | 'received' | 'failed'>('idle')
-  const [connectionStatus, setConnectionStatus] = useState<'idle' | 'checking' | 'connected' | 'failed'>('idle')
+  const [messages, setMessages] = useState<Message[]>([])
+  const [notice, setNotice] = useState('')
+  const nextId = useRef(0)
+  const chat = useRef<HTMLElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
+  const reviewTitle = useRef<HTMLHeadingElement>(null)
+  const active = useRef<
+    { kind: 'request'; controller: AbortController } | { kind: 'approval'; id: number; review: Review } | { kind: 'execution' } | null
+  >(null)
+  const latest = messages.at(-1)?.reply
+  const locked = latest?.kind === 'planning' || latest?.kind === 'review' || latest?.kind === 'applying'
 
-  async function checkConnection() {
-    if (connectionStatus === 'checking') return
-    setConnectionStatus('checking')
-    try {
-      const response = await fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(5000) })
-      if (!response.ok) throw new Error('Health check failed')
-      const health = await response.json()
-      setConnectionStatus(health?.status === 'ok' ? 'connected' : 'failed')
-    } catch {
-      setConnectionStatus('failed')
-    }
+  useEffect(() => () => {
+    if (active.current?.kind === 'request') active.current.controller.abort()
+    active.current = null
+  }, [])
+
+  useEffect(() => {
+    const focused = document.activeElement
+    if (!chat.current?.contains(focused) && focused !== document.body) return
+    if (latest?.kind === 'review') reviewTitle.current?.focus()
+    if (latest?.kind === 'notice') input.current?.focus()
+  }, [latest])
+
+  function reply(id: number, update: Reply) {
+    setMessages(previous => previous.map(message => message.id === id ? { ...message, reply: update } : message))
   }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const text = draft.trim()
-    if (!text || sendStatus === 'sending') return
-    let modelReply: string | undefined
+    if (!signedIn || !draft.trim() || active.current) return
+    const context = client.captureAIScene()
+    if (!context) {
+      setNotice('Wait for the CAD scene to finish loading or processing, then try again.')
+      return
+    }
+    const instruction = draft
+    const id = ++nextId.current
+    const controller = new AbortController()
+    const request = { kind: 'request', controller } as const
+    const deadline = AbortSignal.timeout(145_000)
+    active.current = request
+    setNotice('')
+    setDraft('')
+    setMessages(previous => [...previous, { id, instruction, reply: { kind: 'planning' } }])
 
-    if (chatApiEnabled) {
-      setSendStatus('sending')
-      try {
-        const response = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text }),
-          signal: AbortSignal.timeout(8000),
-        })
-        if (!response.ok) throw new Error('Request failed')
-        const result = await response.json()
-        if (result?.status !== 'received') {
-          throw new Error('Request was not acknowledged')
-        }
-        if (result.action === 'describeBox') {
-          modelReply = await onBoxRequest()
-        } else if (result.action === 'setBoxWidth') {
-          const width = result.width
-          if (typeof width !== 'number' || !Number.isFinite(width) || width <= 0) {
-            throw new Error('Invalid width in server response')
-          }
-          modelReply = await onBoxRequest(width)
-        } else if (typeof result.hint === 'string') {
-          modelReply = result.hint
-        }
-        setSendStatus('received')
-      } catch {
-        setSendStatus('failed')
-        return
-      }
+    function showError(text: string) {
+      reply(id, { kind: 'notice', label: 'Design Chat', text, error: true })
+      setDraft(instruction)
     }
 
-    setMessages((previous) => [...previous, { id: previous.length + 1, text, modelReply }])
-    setDraft('')
-    inputRef.current?.focus()
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ instruction, scene: context.scene }),
+        signal: AbortSignal.any([controller.signal, deadline]),
+      })
+      const output = await response.json().catch(() => undefined)
+      if (controller.signal.aborted) return
+      if (deadline.aborted) return showError(timeout)
+      if (!response.ok) return showError(errorMessage(response.status, output?.error?.code))
+
+      let plan: AIPlan
+      try {
+        plan = validateAIPlan(output, context.scene)
+      } catch {
+        return showError(invalid)
+      }
+      if (client.getView().scene.revision !== context.revision) return showError(stale)
+      if (plan.status === 'clarify') {
+        reply(id, { kind: 'notice', label: 'Clarification', text: plan.question })
+      } else if (plan.status === 'unsupported') {
+        reply(id, { kind: 'notice', label: 'Unsupported request', text: plan.reason })
+      } else {
+        const review: Review = { kind: 'review', plan, ...context }
+        active.current = { kind: 'approval', id, review }
+        reply(id, review)
+      }
+    } catch {
+      if (!controller.signal.aborted) showError(deadline.aborted ? timeout : unavailable)
+    } finally {
+      if (active.current === request) active.current = null
+    }
+  }
+
+  async function confirm(id: number) {
+    const approval = active.current
+    if (!signedIn || approval?.kind !== 'approval' || approval.id !== id) return
+    const current = client.getView()
+    if (current.scene.revision !== approval.review.revision) {
+      active.current = null
+      reply(id, { kind: 'notice', label: 'Expired plan', text: stale, error: true })
+      return
+    }
+    if (current.busy) return
+    const execution = { kind: 'execution' } as const
+    active.current = execution
+    reply(id, { kind: 'applying' })
+    const outcome = await client.applyAIPlan(approval.review.plan, approval.review.revision)
+    if (active.current !== execution) return
+    active.current = null
+    reply(id, outcome.ok
+      ? { kind: 'notice', label: 'Design Chat', text: 'Plan applied.' }
+      : { kind: 'notice', label: 'Plan failed', text: outcome.message, error: true })
+  }
+
+  function cancel(id: number) {
+    if (active.current?.kind !== 'approval' || active.current.id !== id) return
+    active.current = null
+    reply(id, { kind: 'notice', label: 'Design Chat', text: 'Plan discarded.' })
   }
 
   return (
-    <section aria-labelledby="design-chat-title" className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-7">
-      <div className="grid min-w-0 gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12">
-        <div>
-          <p className="mb-3 font-mono text-[10px] tracking-widest text-lime-900 uppercase">Conversational design / UI preview</p>
-          <h2 id="design-chat-title" tabIndex={-1} className="text-2xl font-semibold tracking-tight sm:text-3xl">Start with your idea.</h2>
-          <p id="design-chat-help" className="mt-4 max-w-md text-sm leading-relaxed text-stone-600">
-            {chatApiEnabled
-              ? 'Try “Describe my box” or “Set box width to 80 mm”.'
-              : 'This is a local chat preview. Your requests appear in the conversation.'}
-            {' '}
-          </p>
-          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-600">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-stone-500" />AI not connected
-          </p>
-          {chatApiEnabled && (
-            <div className="mt-4">
-              <button type="button" onClick={checkConnection} aria-disabled={connectionStatus === 'checking'}
-                className="rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium hover:bg-stone-50">
-                Check backend connection
-              </button>
-              <p role="status" className="mt-2 text-sm text-stone-700">
-                {connectionStatus === 'checking' && 'Checking connection…'}
-                {connectionStatus === 'connected' && 'Backend is reachable.'}
-                {connectionStatus === 'failed' && 'Connection failed. Check that the backend is running and try again.'}
-              </p>
-            </div>
-          )}
-          <div className="mt-6 rounded-xl border border-lime-700/15 bg-[#edf5e2] p-4">
-            <h3 className="mb-2 text-xs font-semibold text-lime-950">An example design request</h3>
-            <p className="text-sm leading-relaxed text-stone-700">
-              {chatApiEnabled ? 'Describe my box' : '“Make a box 50 × 30 × 20 mm, with a hole through the top.”'}
-            </p>
-          </div>
-        </div>
-
-        <div className="min-w-0">
-          <h3 id="chat-history-title" className="mb-4 text-sm font-semibold">Your design messages</h3>
-          {messages.length === 0 && (
-            <p className="rounded-xl border border-dashed border-stone-300 bg-stone-50 p-5 text-sm leading-relaxed text-stone-600">
-              Your conversation starts here. Write a request below to try the chat interface.
-            </p>
-          )}
-          <div role="log" aria-labelledby="chat-history-title" aria-relevant="additions" aria-atomic="false">
-            <ol className="space-y-3">
-              {messages.map((message) => (
-                <li key={message.id} className="rounded-xl border border-stone-200 bg-[#f7f7f2] p-4">
-                  <p className="mb-2 text-xs font-semibold text-lime-900">You</p>
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{message.text}</p>
-                  {message.modelReply && (
-                    <div className="mt-3 border-t border-stone-200 pt-3">
-                      <p className="mb-2 text-xs font-semibold text-lime-900">Editor</p>
-                      <p className="text-sm leading-relaxed">{message.modelReply}</p>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <form
-            className="mt-6 border-t border-stone-200 pt-5"
-            onSubmit={sendMessage}
-          >
-            <label htmlFor="design-request" className="mb-2 block text-sm font-medium">Write a design request</label>
-            <textarea
-              ref={inputRef}
-              id="design-request"
-              rows={3}
-              value={draft}
-              readOnly={sendStatus === 'sending'}
-              aria-describedby="design-chat-help design-chat-input-help"
-              placeholder="Describe the shape you want to create…"
-              className="block w-full resize-y rounded-xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm leading-relaxed transition-colors hover:border-stone-400 focus:border-lime-700 focus:bg-white"
-              onChange={(event) => setDraft(event.target.value)}
-            />
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
-              <p id="design-chat-input-help" className="max-w-sm text-xs leading-relaxed text-stone-600">Enter adds a new line. Use Send request to add your message.</p>
-              <button
-                type="submit"
-                disabled={draft.trim() === ''}
-                aria-disabled={sendStatus === 'sending' || draft.trim() === ''}
-                className="inline-flex min-h-11 items-center gap-3 rounded-xl bg-[#17221c] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-stone-700 disabled:opacity-50"
-              >
-                Send request <span aria-hidden="true">↑</span>
-              </button>
-            </div>
-            <p role="status" className="mt-2 text-sm text-stone-700">
-              {sendStatus === 'sending' && 'Sending request…'}
-              {sendStatus === 'received' && 'Request received by the server.'}
-              {sendStatus === 'failed' && 'Delivery could not be confirmed. Check the backend and try again.'}
-            </p>
-            <p className="mt-4 text-xs leading-relaxed text-stone-600">Messages clear when you leave the editor or reload the page.</p>
-          </form>
-        </div>
+    <section ref={chat} aria-labelledby="design-chat-title" className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 sm:p-7">
+      <h2 id="design-chat-title" tabIndex={-1} className="text-2xl font-semibold tracking-tight">Design Chat</h2>
+      <p id="design-chat-help" className="mb-5 mt-2 text-sm text-stone-600">
+        {signedIn ? 'Describe a CAD edit in English or Arabic, then review the proposed commands.' : 'Sign in from the home page to use Design Chat.'}
+      </p>
+      <div role="log" aria-label="Design conversation" aria-relevant="additions text">
+        <ol className="space-y-3">
+          {messages.map(({ id, instruction, reply: item }) => (
+            <li key={id} className="rounded-xl border border-stone-200 bg-[#f7f7f2] p-4">
+              <p className="mb-1 text-xs font-semibold text-lime-900">You</p>
+              <p dir="auto" className={messageStyle}>{instruction}</p>
+              {item.kind === 'planning' && <p role="status" className="mt-3 text-sm">Generating a design plan…</p>}
+              {item.kind === 'applying' && <p role="status" className="mt-3 text-sm">Applying plan…</p>}
+              {item.kind === 'notice' && (
+                <div className="mt-3 border-t border-stone-200 pt-3">
+                  <p className={`mb-1 text-xs font-semibold ${item.error ? 'text-red-800' : 'text-lime-900'}`}>{item.label}</p>
+                  <p role={item.error ? 'alert' : undefined} dir="auto" className={messageStyle}>{item.text}</p>
+                </div>
+              )}
+              {item.kind === 'review' && (
+                <section aria-label="Review design plan" className="mt-3 border-t border-stone-200 pt-3">
+                  <h3 ref={reviewTitle} tabIndex={-1} className="mb-2 text-sm font-semibold">Review plan</h3>
+                  <AIPlanReview steps={item.plan.steps} scene={item.scene} />
+                  {revision !== item.revision && <p role="status" className="mt-3 text-sm text-red-800">{stale}</p>}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <button type="button" className={primary} disabled={!signedIn || cadBusy || revision !== item.revision}
+                      onClick={() => void confirm(id)}>Apply plan</button>
+                    <button type="button" className={button} onClick={() => cancel(id)}>Discard plan</button>
+                  </div>
+                </section>
+              )}
+            </li>
+          ))}
+        </ol>
       </div>
+      <form className="mt-5" onSubmit={sendMessage}>
+        <label htmlFor="design-request" className="mb-2 block text-sm font-medium">Write a design request</label>
+        <textarea ref={input} id="design-request" dir="auto" rows={3} value={draft} maxLength={16_384} readOnly={locked}
+          disabled={!signedIn} aria-describedby="design-chat-help"
+          placeholder="Create a cube with 20 mm sides."
+          className="block w-full resize-y rounded-xl border border-stone-300 bg-stone-50 px-4 py-3 text-start text-sm"
+          onChange={event => { setNotice(''); setDraft(event.currentTarget.value) }} />
+        <button type="submit" disabled={!signedIn || !draft.trim() || locked || cadBusy} className={`${primary} mt-3`}>Send request</button>
+        {notice && <p role="status" className="mt-2 text-sm text-stone-700">{notice}</p>}
+      </form>
     </section>
   )
 }

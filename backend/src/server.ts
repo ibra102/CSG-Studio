@@ -5,7 +5,7 @@ import { saveDesign } from './designs.ts'
 import { googleConfig, googleSignIn } from './google.ts'
 import { forgotPassword, resetPassword } from './recovery.ts'
 import { getSession, signOut } from './sessions.ts'
-import { interpretDesignRequest } from './interpretDesignRequest.ts'
+import { createDesignChat } from './designChat.ts'
 
 const app = express()
 const port = Number(process.env.PORT ?? 3000)
@@ -48,16 +48,7 @@ app.get('/api/ready', async (_request, response) => {
   }
 })
 
-app.post('/api/chat', express.json(), (request, response) => {
-  const message = request.body?.message
-  if (typeof message !== 'string' || message.trim() === '') {
-    response.status(400).json({ error: 'Enter a design request.' })
-    return
-  }
-
-  const result = interpretDesignRequest(message)
-  response.json(result)
-})
+app.use('/api/chat', createDesignChat({ serviceUrl: process.env.CSG_AI_SERVICE_URL }))
 
 app.listen(port, host, (error) => {
   if (error) throw error

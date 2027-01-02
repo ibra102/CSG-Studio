@@ -1,11 +1,11 @@
 import type { Point3D } from "../mesh/types.ts";
-import { dyadic, minus, negate, roundedRatio, sign, times } from "./dyadic.ts";
+import { dyadic, minus, negate, plus, roundedRatio, sign, times } from "./dyadic.ts";
 import type { Dyadic } from "./dyadic.ts";
 import { exactCross, exactDifference, exactDot } from "./predicates.ts";
 import type { ExactVector } from "./predicates.ts";
 import { requireSupportedCoordinates } from "./tolerance.ts";
-import { integerCoefficients } from "./homogeneous.ts";
-import type { ExactPlane } from "./homogeneous.ts";
+import { integerCoefficients, planeThrough, roundPoint } from "./homogeneous.ts";
+import type { ExactPlane, ExactPoint } from "./homogeneous.ts";
 
 export type Plane = Readonly<{ anchor: Readonly<Point3D>; normal: Readonly<Point3D> }>;
 export type PlaneSide = "FRONT" | "BACK" | "ON_PLANE";
@@ -20,6 +20,7 @@ type PlaneData = {
   normSquared: Dyadic;
   distanceDivisor: Dyadic;
   axis: number;
+  offset?: Dyadic;
 };
 
 const planes = new WeakMap<Plane, PlaneData>();
@@ -47,7 +48,7 @@ export function distanceTolerance(value: number): Dyadic {
   return dyadic(value);
 }
 
-function makePlane(anchor: Readonly<Point3D>, normal: ExactVector): Plane {
+function makePlane(anchor: Readonly<Point3D>, normal: ExactVector, offset?: Dyadic): Plane {
   const magnitudes = normal.map(component => sign(component) < 0 ? negate(component) : component);
   let axis = 0;
   for (let i = 1; i < 3; i += 1) {
@@ -63,7 +64,7 @@ function makePlane(anchor: Readonly<Point3D>, normal: ExactVector): Plane {
     anchor: Object.freeze([...anchor] as Point3D),
     normal: Object.freeze([x / length, y / length, z / length] as Point3D),
   });
-  planes.set(plane, { normal, normSquared: exactDot(normal, normal), distanceDivisor: times(largest, dyadic(length)), axis });
+  planes.set(plane, { normal, normSquared: exactDot(normal, normal), distanceDivisor: times(largest, dyadic(length)), axis, offset });
   return plane;
 }
 
@@ -72,14 +73,27 @@ export function planeFromPoints(a: Readonly<Point3D>, b: Readonly<Point3D>, c: R
   return makePlane(a, exactCross(exactDifference(b, a), exactDifference(c, a)));
 }
 
+function planeFromEquation(anchor: Readonly<Point3D>, equation: ExactPlane): Plane {
+  const [a, b, c, d] = equation.map(coefficient => ({ coefficient, exponent: 0 }));
+  const plane = makePlane(anchor, [a, b, c], d);
+  equations.set(plane, equation);
+  return plane;
+}
+
+export function planeFromExactPoints(a: ExactPoint, b: ExactPoint, c: ExactPoint): Plane {
+  return planeFromEquation(roundPoint(a), planeThrough(a, b, c));
+}
+
 export function reversePlane(plane: Plane): Plane {
-  const [a, b, c] = planeData(plane).normal;
-  return makePlane(plane.anchor, [negate(a), negate(b), negate(c)]);
+  const [a, b, c, d] = exactPlaneEquation(plane);
+  return planeFromEquation(plane.anchor, [-a, -b, -c, -d]);
 }
 
 function evaluation(plane: Plane, data: PlaneData, point: Readonly<Point3D>): Dyadic {
   requireSupportedCoordinates(point);
-  return exactDot(data.normal, exactDifference(point, plane.anchor));
+  return data.offset
+    ? plus(exactDot(data.normal, [dyadic(point[0]), dyadic(point[1]), dyadic(point[2])]), data.offset)
+    : exactDot(data.normal, exactDifference(point, plane.anchor));
 }
 
 function classify(value: Dyadic, data: PlaneData, tolerance: Dyadic): PlaneSide {
@@ -107,11 +121,11 @@ export function planeProjection(plane: Plane): { axis: number; facing: -1 | 1 } 
 }
 
 export function coplanarFacing(a: Plane, b: Plane): "same" | "opposite" | null {
-  const first = planeData(a);
-  const second = planeData(b);
-  if (exactCross(first.normal, second.normal).some(component => sign(component) !== 0) ||
-    sign(evaluation(a, first, b.anchor)) !== 0) return null;
-  return sign(exactDot(first.normal, second.normal)) === 1 ? "same" : "opposite";
+  const first = exactPlaneEquation(a);
+  const second = exactPlaneEquation(b);
+  if (first.every((value, i) => value === second[i])) return "same";
+  if (first.every((value, i) => value === -second[i])) return "opposite";
+  return null;
 }
 
 export function intersectSegmentPlane(

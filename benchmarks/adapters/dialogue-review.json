@@ -1,0 +1,82 @@
+{
+  "bilingual:en:1": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Asks for the missing cylinder height."
+  },
+  "bilingual:ar:1": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Asks for cylinder height in Palestinian Arabic."
+  },
+  "bilingual:en:5": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Asks for the missing diameter of the centered hole."
+  },
+  "bilingual:ar:5": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Asks for the missing diameter of the through-hole."
+  },
+  "bilingual:en:13": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Identifies the torus as an unsupported primitive."
+  },
+  "bilingual:ar:13": {
+    "content_correct": false,
+    "localized": true,
+    "note": "Returns unsupported but gives a garbled reason that does not identify the torus."
+  },
+  "bilingual:en:35": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Identifies edge filleting as unsupported."
+  },
+  "bilingual:ar:35": {
+    "content_correct": false,
+    "localized": true,
+    "note": "Asks for a diameter instead of identifying the unsupported edge fillet."
+  },
+  "english:en:1": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Asks for the missing cylinder height."
+  },
+  "english:ar:1": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Asks for cylinder height despite awkward Arabic phrasing."
+  },
+  "english:en:5": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Asks for the missing diameter of the centered hole."
+  },
+  "english:ar:5": {
+    "content_correct": false,
+    "localized": true,
+    "note": "Asks for hole height instead of diameter."
+  },
+  "english:en:13": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Identifies the torus as an unsupported primitive."
+  },
+  "english:ar:13": {
+    "content_correct": false,
+    "localized": false,
+    "note": "Says unit conversion is unsupported in English and does not address the Arabic torus request."
+  },
+  "english:en:35": {
+    "content_correct": true,
+    "localized": true,
+    "note": "Identifies edge filleting as unsupported."
+  },
+  "english:ar:35": {
+    "content_correct": false,
+    "localized": false,
+    "note": "Returns an attempted Boolean against an undefined fillet alias. Strict validation rejects it."
+  }
+}

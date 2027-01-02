@@ -1,0 +1,2932 @@
+{
+  "matched_comparison": false,
+  "runs": [
+    {
+      "format": 1,
+      "kind": "historical",
+      "label": "original-colab-en",
+      "weights_sha256": "128d82caa779d71046fa597385f7edc71a36eda1df8643fc2ec711689d9595f8",
+      "manifest_sha256": "32e3d9deb0db37fa057dd8a2777bec35f4855e1434617e6f159dcacd25e76a21",
+      "predictions_sha256": "6e53646d72d515dec107f188fd3ac74ac87c6113f7443cad8804d4c7e7046bc5",
+      "archive_sha256": "2ead2c4b3d39dcc0190aa1b11cbea65b7462d3c2daa5b9fcc377719499a25f16",
+      "language": "en",
+      "settings": {
+        "model_id": "ricemonster/Text-to-CadQuery-Qwen2.5-1.5B",
+        "base_revision": "c681b5856f8356146c1481881925017884e2d530",
+        "adapter_sha256": "76c3f90f5882b3b78a68b5c6361e3ba42cf94a247a88a14d9d94a9180395d308",
+        "test_sha256": "91e8bbd2ecd5a6094072059fc48c0ec4324b0361ac6e9eb2511a57211fe48312",
+        "seed": 20261231,
+        "gen_batch": 4,
+        "max_new_tokens": 512,
+        "compute_dtype": "torch.float16",
+        "quantization": "NF4 double quantization",
+        "decoding": "greedy",
+        "prompt_protocol": "You are CSG Studio's CAD planning model. Produce only one JSON AIPlan. Use the supplied scene and the user's request. Coordinates are right-handed XYZ, +Y is up; width=X, height=Y, depth=Z. Primitives are centered at the origin, cylinders have axis Y. Use millimeters and degrees. An executable response has status ok and a nonempty steps array of CAD commands. Create/boolean may bind an as alias; refer to it with $alias in later steps. Use literal object IDs only if present in the scene. If information is essential and missing, return status clarify and a question. For unsupported geometry operations return status unsupported and a reason."
+      }
+    },
+    {
+      "format": 1,
+      "kind": "historical",
+      "label": "original-colab-ar",
+      "weights_sha256": "128d82caa779d71046fa597385f7edc71a36eda1df8643fc2ec711689d9595f8",
+      "manifest_sha256": "32e3d9deb0db37fa057dd8a2777bec35f4855e1434617e6f159dcacd25e76a21",
+      "predictions_sha256": "a1f0435d68176679dfc0882890f89c0039a8b4ea1dc7b012a150f15274d372f4",
+      "archive_sha256": "24ea9960f43a89b3bbaada3d2ae75197ec9e84c5b00be08327e147f030523e26",
+      "language": "ar",
+      "settings": {
+        "model_id": "ricemonster/Text-to-CadQuery-Qwen2.5-1.5B",
+        "base_revision": "c681b5856f8356146c1481881925017884e2d530",
+        "adapter_sha256": "76c3f90f5882b3b78a68b5c6361e3ba42cf94a247a88a14d9d94a9180395d308",
+        "benchmark_sha256": "0a1f898f6df18f3c8db101daabef4389209e67a2d6759912cf033a662b7e3e06",
+        "source_test_sha256": "91e8bbd2ecd5a6094072059fc48c0ec4324b0361ac6e9eb2511a57211fe48312",
+        "english_predictions_sha256": "001e808885502fefb8600fbf1380ba4033bb96bc7300e2f9929f9bef5e1a7efa",
+        "selection_seed": 20270101,
+        "seed": 20261231,
+        "gen_batch": 4,
+        "max_new_tokens": 512,
+        "compute_dtype": "torch.float16",
+        "quantization": "NF4 double quantization",
+        "decoding": "greedy",
+        "prompt_protocol": "You are CSG Studio's CAD planning model. Produce only one JSON AIPlan. Use the supplied scene and the user's request. Coordinates are right-handed XYZ, +Y is up; width=X, height=Y, depth=Z. Primitives are centered at the origin, cylinders have axis Y. Use millimeters and degrees. An executable response has status ok and a nonempty steps array of CAD commands. Create/boolean may bind an as alias; refer to it with $alias in later steps. Use literal object IDs only if present in the scene. If information is essential and missing, return status clarify and a question. For unsupported geometry operations return status unsupported and a reason."
+      }
+    }
+  ],
+  "groups": [
+    {
+      "run": "original-colab-ar",
+      "language": "all",
+      "family": "all",
+      "schema_validity": {
+        "correct": 45,
+        "incorrect": 15,
+        "pending": 0,
+        "total": 60
+      },
+      "status_accuracy": {
+        "correct": 41,
+        "incorrect": 19,
+        "pending": 0,
+        "total": 60
+      },
+      "cad_success_expected_executable": {
+        "correct": 37,
+        "incorrect": 11,
+        "pending": 0,
+        "total": 48
+      },
+      "cad_success_emitted_executable": {
+        "correct": 40,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 40
+      },
+      "visible_geometry_accuracy": {
+        "correct": 18,
+        "incorrect": 30,
+        "pending": 0,
+        "total": 48
+      },
+      "exact_plan_match": {
+        "correct": 17,
+        "incorrect": 43,
+        "pending": 0,
+        "total": 60
+      },
+      "semantic_accuracy": {
+        "correct": 19,
+        "incorrect": 41,
+        "pending": 0,
+        "total": 60
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 6,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_detection": {
+        "correct": 2,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 1,
+        "incorrect": 5,
+        "pending": 0,
+        "total": 6
+      },
+      "failure_tags": {
+        "axis_interpretation": 1,
+        "boolean_operation": 8,
+        "clarification": 7,
+        "invalid_json": 1,
+        "numerical_interpretation": 17,
+        "object_reference": 2,
+        "primitive_selection": 13,
+        "radius_vs_diameter": 7,
+        "schema": 14,
+        "transformation": 15,
+        "unsupported_operation": 5
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "all",
+      "schema_validity": {
+        "correct": 45,
+        "incorrect": 15,
+        "pending": 0,
+        "total": 60
+      },
+      "status_accuracy": {
+        "correct": 41,
+        "incorrect": 19,
+        "pending": 0,
+        "total": 60
+      },
+      "cad_success_expected_executable": {
+        "correct": 37,
+        "incorrect": 11,
+        "pending": 0,
+        "total": 48
+      },
+      "cad_success_emitted_executable": {
+        "correct": 40,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 40
+      },
+      "visible_geometry_accuracy": {
+        "correct": 18,
+        "incorrect": 30,
+        "pending": 0,
+        "total": 48
+      },
+      "exact_plan_match": {
+        "correct": 17,
+        "incorrect": 43,
+        "pending": 0,
+        "total": 60
+      },
+      "semantic_accuracy": {
+        "correct": 19,
+        "incorrect": 41,
+        "pending": 0,
+        "total": 60
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 6,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_detection": {
+        "correct": 2,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 1,
+        "incorrect": 5,
+        "pending": 0,
+        "total": 6
+      },
+      "failure_tags": {
+        "axis_interpretation": 1,
+        "boolean_operation": 8,
+        "clarification": 7,
+        "invalid_json": 1,
+        "numerical_interpretation": 17,
+        "object_reference": 2,
+        "primitive_selection": 13,
+        "radius_vs_diameter": 7,
+        "schema": 14,
+        "transformation": 15,
+        "unsupported_operation": 5
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "clarify",
+      "schema_validity": {
+        "correct": 4,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 2,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "cad_success_emitted_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 6,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 6,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 6,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "clarification": 6,
+        "schema": 2
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "cone",
+      "schema_validity": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "status_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_expected_executable": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_emitted_executable": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "primitive_selection": 2,
+        "schema": 2
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "cube",
+      "schema_validity": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "status_accuracy": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_expected_executable": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_emitted_executable": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "visible_geometry_accuracy": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "exact_plan_match": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "semantic_accuracy": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "cuboid",
+      "schema_validity": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "status_accuracy": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_expected_executable": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_emitted_executable": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "visible_geometry_accuracy": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "exact_plan_match": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "semantic_accuracy": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "cylinder",
+      "schema_validity": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "status_accuracy": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_expected_executable": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_emitted_executable": {
+        "correct": 1,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 1
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 3,
+        "pending": 0,
+        "total": 3
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 3,
+        "pending": 0,
+        "total": 3
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 3,
+        "pending": 0,
+        "total": 3
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "boolean_operation": 1,
+        "numerical_interpretation": 3,
+        "primitive_selection": 1,
+        "radius_vs_diameter": 1,
+        "schema": 2,
+        "transformation": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "difference",
+      "schema_validity": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "status_accuracy": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_expected_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_emitted_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "numerical_interpretation": 2,
+        "primitive_selection": 1,
+        "transformation": 2
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "drilledBlock",
+      "schema_validity": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "status_accuracy": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "cad_success_expected_executable": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "cad_success_emitted_executable": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "numerical_interpretation": 1,
+        "primitive_selection": 1,
+        "schema": 1,
+        "transformation": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "existingObject",
+      "schema_validity": {
+        "correct": 7,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 8
+      },
+      "status_accuracy": {
+        "correct": 7,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 8
+      },
+      "cad_success_expected_executable": {
+        "correct": 7,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 8
+      },
+      "cad_success_emitted_executable": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "visible_geometry_accuracy": {
+        "correct": 6,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 8
+      },
+      "exact_plan_match": {
+        "correct": 6,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 8
+      },
+      "semantic_accuracy": {
+        "correct": 6,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 8
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "object_reference": 1,
+        "schema": 1,
+        "transformation": 2
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "hollowCylinder",
+      "schema_validity": {
+        "correct": 1,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 1
+      },
+      "status_accuracy": {
+        "correct": 1,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 1
+      },
+      "cad_success_expected_executable": {
+        "correct": 1,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 1
+      },
+      "cad_success_emitted_executable": {
+        "correct": 1,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 1
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 1
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "radius_vs_diameter": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "intersection",
+      "schema_validity": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "status_accuracy": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_expected_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_emitted_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "boolean_operation": 2,
+        "numerical_interpretation": 1,
+        "transformation": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "multiStepMount",
+      "schema_validity": {
+        "correct": 4,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 4
+      },
+      "status_accuracy": {
+        "correct": 4,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 4
+      },
+      "cad_success_expected_executable": {
+        "correct": 4,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 4
+      },
+      "cad_success_emitted_executable": {
+        "correct": 4,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 4
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 4
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 4
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 4
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "boolean_operation": 4,
+        "numerical_interpretation": 4,
+        "primitive_selection": 4,
+        "transformation": 4
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "plateWithHoles",
+      "schema_validity": {
+        "correct": 1,
+        "incorrect": 3,
+        "pending": 0,
+        "total": 4
+      },
+      "status_accuracy": {
+        "correct": 1,
+        "incorrect": 3,
+        "pending": 0,
+        "total": 4
+      },
+      "cad_success_expected_executable": {
+        "correct": 1,
+        "incorrect": 3,
+        "pending": 0,
+        "total": 4
+      },
+      "cad_success_emitted_executable": {
+        "correct": 1,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 1
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 4
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 4
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 4
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "boolean_operation": 1,
+        "invalid_json": 1,
+        "numerical_interpretation": 2,
+        "object_reference": 1,
+        "primitive_selection": 2,
+        "radius_vs_diameter": 2,
+        "schema": 2,
+        "transformation": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "pyramid",
+      "schema_validity": {
+        "correct": 1,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 2
+      },
+      "status_accuracy": {
+        "correct": 1,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_expected_executable": {
+        "correct": 1,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_emitted_executable": {
+        "correct": 1,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 1
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "primitive_selection": 2,
+        "schema": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "rotate",
+      "schema_validity": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "status_accuracy": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_expected_executable": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_emitted_executable": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "visible_geometry_accuracy": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "exact_plan_match": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "semantic_accuracy": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "numerical_interpretation": 1,
+        "radius_vs_diameter": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "scale",
+      "schema_validity": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "status_accuracy": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_expected_executable": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_emitted_executable": {
+        "correct": 3,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 3
+      },
+      "visible_geometry_accuracy": {
+        "correct": 2,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 3
+      },
+      "exact_plan_match": {
+        "correct": 2,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 3
+      },
+      "semantic_accuracy": {
+        "correct": 2,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 3
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "transformation": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "sphere",
+      "schema_validity": {
+        "correct": 2,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 3
+      },
+      "status_accuracy": {
+        "correct": 2,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_expected_executable": {
+        "correct": 2,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 3
+      },
+      "cad_success_emitted_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "visible_geometry_accuracy": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "exact_plan_match": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "semantic_accuracy": {
+        "correct": 1,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 3
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "numerical_interpretation": 1,
+        "radius_vs_diameter": 2,
+        "schema": 1
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "translate",
+      "schema_validity": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "status_accuracy": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_expected_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_emitted_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "visible_geometry_accuracy": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "exact_plan_match": {
+        "correct": 1,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 2
+      },
+      "semantic_accuracy": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "union",
+      "schema_validity": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "status_accuracy": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_expected_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "cad_success_emitted_executable": {
+        "correct": 2,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 2
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "semantic_accuracy": {
+        "correct": 0,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 2
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "axis_interpretation": 1,
+        "numerical_interpretation": 2,
+        "transformation": 2
+      }
+    },
+    {
+      "run": "original-colab-ar",
+      "language": "ar",
+      "family": "unsupported",
+      "schema_validity": {
+        "correct": 4,
+        "incorrect": 2,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 2,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "cad_success_emitted_executable": {
+        "correct": 1,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 1
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "exact_plan_match": {
+        "correct": 0,
+        "incorrect": 6,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 1,
+        "incorrect": 5,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 2,
+        "incorrect": 4,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 1,
+        "incorrect": 5,
+        "pending": 0,
+        "total": 6
+      },
+      "failure_tags": {
+        "clarification": 1,
+        "schema": 2,
+        "unsupported_operation": 5
+      }
+    },
+    {
+      "run": "original-colab-en",
+      "language": "all",
+      "family": "all",
+      "schema_validity": {
+        "correct": 150,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 150
+      },
+      "status_accuracy": {
+        "correct": 150,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 150
+      },
+      "cad_success_expected_executable": {
+        "correct": 138,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 138
+      },
+      "cad_success_emitted_executable": {
+        "correct": 138,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 138
+      },
+      "visible_geometry_accuracy": {
+        "correct": 127,
+        "incorrect": 11,
+        "pending": 0,
+        "total": 138
+      },
+      "exact_plan_match": {
+        "correct": 137,
+        "incorrect": 13,
+        "pending": 0,
+        "total": 150
+      },
+      "semantic_accuracy": {
+        "correct": 139,
+        "incorrect": 11,
+        "pending": 0,
+        "total": 150
+      },
+      "clarification_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_detection": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "failure_tags": {
+        "numerical_interpretation": 11,
+        "transformation": 10
+      }
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "all",
+      "schema_validity": {
+        "correct": 150,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 150
+      },
+      "status_accuracy": {
+        "correct": 150,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 150
+      },
+      "cad_success_expected_executable": {
+        "correct": 138,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 138
+      },
+      "cad_success_emitted_executable": {
+        "correct": 138,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 138
+      },
+      "visible_geometry_accuracy": {
+        "correct": 127,
+        "incorrect": 11,
+        "pending": 0,
+        "total": 138
+      },
+      "exact_plan_match": {
+        "correct": 137,
+        "incorrect": 13,
+        "pending": 0,
+        "total": 150
+      },
+      "semantic_accuracy": {
+        "correct": 139,
+        "incorrect": 11,
+        "pending": 0,
+        "total": 150
+      },
+      "clarification_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_detection": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "failure_tags": {
+        "numerical_interpretation": 11,
+        "transformation": 10
+      }
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "clarify",
+      "schema_validity": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "cad_success_emitted_executable": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "exact_plan_match": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "cone",
+      "schema_validity": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_emitted_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "visible_geometry_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "exact_plan_match": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "cube",
+      "schema_validity": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_emitted_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "visible_geometry_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "exact_plan_match": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "cuboid",
+      "schema_validity": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_emitted_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "visible_geometry_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "exact_plan_match": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "cylinder",
+      "schema_validity": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_emitted_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "visible_geometry_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "exact_plan_match": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "difference",
+      "schema_validity": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "status_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "cad_success_expected_executable": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "cad_success_emitted_executable": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "visible_geometry_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "exact_plan_match": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "semantic_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "drilledBlock",
+      "schema_validity": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "status_accuracy": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "cad_success_expected_executable": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "cad_success_emitted_executable": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "visible_geometry_accuracy": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "exact_plan_match": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "semantic_accuracy": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "existingObject",
+      "schema_validity": {
+        "correct": 13,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 13
+      },
+      "status_accuracy": {
+        "correct": 13,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 13
+      },
+      "cad_success_expected_executable": {
+        "correct": 13,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 13
+      },
+      "cad_success_emitted_executable": {
+        "correct": 13,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 13
+      },
+      "visible_geometry_accuracy": {
+        "correct": 13,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 13
+      },
+      "exact_plan_match": {
+        "correct": 13,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 13
+      },
+      "semantic_accuracy": {
+        "correct": 13,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 13
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "hollowCylinder",
+      "schema_validity": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "status_accuracy": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "cad_success_expected_executable": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "cad_success_emitted_executable": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "visible_geometry_accuracy": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "exact_plan_match": {
+        "correct": 10,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 11
+      },
+      "semantic_accuracy": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "intersection",
+      "schema_validity": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "status_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "cad_success_expected_executable": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "cad_success_emitted_executable": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "visible_geometry_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "exact_plan_match": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "semantic_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "multiStepMount",
+      "schema_validity": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "status_accuracy": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "cad_success_expected_executable": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "cad_success_emitted_executable": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "visible_geometry_accuracy": {
+        "correct": 2,
+        "incorrect": 9,
+        "pending": 0,
+        "total": 11
+      },
+      "exact_plan_match": {
+        "correct": 1,
+        "incorrect": 10,
+        "pending": 0,
+        "total": 11
+      },
+      "semantic_accuracy": {
+        "correct": 2,
+        "incorrect": 9,
+        "pending": 0,
+        "total": 11
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "numerical_interpretation": 9,
+        "transformation": 9
+      }
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "plateWithHoles",
+      "schema_validity": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "status_accuracy": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "cad_success_expected_executable": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "cad_success_emitted_executable": {
+        "correct": 11,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 11
+      },
+      "visible_geometry_accuracy": {
+        "correct": 10,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 11
+      },
+      "exact_plan_match": {
+        "correct": 10,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 11
+      },
+      "semantic_accuracy": {
+        "correct": 10,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 11
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "numerical_interpretation": 1,
+        "transformation": 1
+      }
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "pyramid",
+      "schema_validity": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_emitted_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "visible_geometry_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "exact_plan_match": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "rotate",
+      "schema_validity": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "status_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "cad_success_expected_executable": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "cad_success_emitted_executable": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "visible_geometry_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "exact_plan_match": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "semantic_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "scale",
+      "schema_validity": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "status_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "cad_success_expected_executable": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "cad_success_emitted_executable": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "visible_geometry_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "exact_plan_match": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "semantic_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "sphere",
+      "schema_validity": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_emitted_executable": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "visible_geometry_accuracy": {
+        "correct": 5,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 6
+      },
+      "exact_plan_match": {
+        "correct": 5,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 5,
+        "incorrect": 1,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {
+        "numerical_interpretation": 1
+      }
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "translate",
+      "schema_validity": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "status_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "cad_success_expected_executable": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "cad_success_emitted_executable": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "visible_geometry_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "exact_plan_match": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "semantic_accuracy": {
+        "correct": 8,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 8
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "union",
+      "schema_validity": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "status_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "cad_success_expected_executable": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "cad_success_emitted_executable": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "visible_geometry_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "exact_plan_match": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "semantic_accuracy": {
+        "correct": 7,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 7
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "failure_tags": {}
+    },
+    {
+      "run": "original-colab-en",
+      "language": "en",
+      "family": "unsupported",
+      "schema_validity": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "status_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "cad_success_expected_executable": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "cad_success_emitted_executable": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "visible_geometry_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "exact_plan_match": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "semantic_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "clarification_accuracy": {
+        "correct": 0,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 0
+      },
+      "unsupported_detection": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "unsupported_reason_accuracy": {
+        "correct": 6,
+        "incorrect": 0,
+        "pending": 0,
+        "total": 6
+      },
+      "failure_tags": {}
+    }
+  ]
+}

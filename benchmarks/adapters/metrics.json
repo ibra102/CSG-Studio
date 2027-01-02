@@ -1,0 +1,420 @@
+{
+  "english": {
+    "combined": {
+      "schema_validity": {
+        "passed": 20,
+        "total": 24
+      },
+      "task_accuracy": {
+        "passed": 13,
+        "total": 24
+      },
+      "status_accuracy": {
+        "passed": 18,
+        "total": 24
+      },
+      "executable_instruction_accuracy": {
+        "passed": 8,
+        "total": 16
+      },
+      "full_scene_geometry_match": {
+        "passed": 8,
+        "total": 16
+      },
+      "expected_cad_execution": {
+        "passed": 11,
+        "total": 16
+      },
+      "generated_plan_execution": {
+        "passed": 11,
+        "total": 11
+      },
+      "clarification_status_accuracy": {
+        "passed": 4,
+        "total": 4
+      },
+      "clarification_content_accuracy": {
+        "passed": 3,
+        "total": 4
+      },
+      "unsupported_detection": {
+        "passed": 3,
+        "total": 4
+      },
+      "unsupported_reason_accuracy": {
+        "passed": 2,
+        "total": 4
+      },
+      "dialogue_localization": {
+        "passed": 6,
+        "total": 8
+      },
+      "exact_plan_match": {
+        "passed": 12,
+        "total": 24
+      },
+      "seconds_in_batches_with_these_rows": 1442.06
+    },
+    "ar": {
+      "schema_validity": {
+        "passed": 9,
+        "total": 12
+      },
+      "task_accuracy": {
+        "passed": 2,
+        "total": 12
+      },
+      "status_accuracy": {
+        "passed": 7,
+        "total": 12
+      },
+      "executable_instruction_accuracy": {
+        "passed": 1,
+        "total": 8
+      },
+      "full_scene_geometry_match": {
+        "passed": 1,
+        "total": 8
+      },
+      "expected_cad_execution": {
+        "passed": 4,
+        "total": 8
+      },
+      "generated_plan_execution": {
+        "passed": 4,
+        "total": 4
+      },
+      "clarification_status_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "clarification_content_accuracy": {
+        "passed": 1,
+        "total": 2
+      },
+      "unsupported_detection": {
+        "passed": 1,
+        "total": 2
+      },
+      "unsupported_reason_accuracy": {
+        "passed": 0,
+        "total": 2
+      },
+      "dialogue_localization": {
+        "passed": 2,
+        "total": 4
+      },
+      "exact_plan_match": {
+        "passed": 1,
+        "total": 12
+      },
+      "seconds_in_batches_with_these_rows": 715.15
+    },
+    "en": {
+      "schema_validity": {
+        "passed": 11,
+        "total": 12
+      },
+      "task_accuracy": {
+        "passed": 11,
+        "total": 12
+      },
+      "status_accuracy": {
+        "passed": 11,
+        "total": 12
+      },
+      "executable_instruction_accuracy": {
+        "passed": 7,
+        "total": 8
+      },
+      "full_scene_geometry_match": {
+        "passed": 7,
+        "total": 8
+      },
+      "expected_cad_execution": {
+        "passed": 7,
+        "total": 8
+      },
+      "generated_plan_execution": {
+        "passed": 7,
+        "total": 7
+      },
+      "clarification_status_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "clarification_content_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "unsupported_detection": {
+        "passed": 2,
+        "total": 2
+      },
+      "unsupported_reason_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "dialogue_localization": {
+        "passed": 4,
+        "total": 4
+      },
+      "exact_plan_match": {
+        "passed": 11,
+        "total": 12
+      },
+      "seconds_in_batches_with_these_rows": 726.91
+    },
+    "runtime": {
+      "load_seconds": 2.6062518380058464,
+      "peak_rss_kib": 3651960,
+      "http_smoke": [
+        {
+          "language": "en",
+          "seconds": 25.550029598001856,
+          "http_status": 200,
+          "body": {
+            "status": "ok",
+            "steps": [
+              {
+                "type": "create",
+                "unit": "mm",
+                "primitive": {
+                  "kind": "cube",
+                  "size": 3
+                },
+                "as": "result"
+              }
+            ]
+          }
+        },
+        {
+          "language": "ar",
+          "seconds": 20.509190904995194,
+          "http_status": 200,
+          "body": {
+            "status": "clarify",
+            "question": "ما هو لون الضيف؟"
+          }
+        }
+      ],
+      "batch_size": 1,
+      "threads": 4,
+      "max_new_tokens": 320
+    }
+  },
+  "bilingual": {
+    "combined": {
+      "schema_validity": {
+        "passed": 24,
+        "total": 24
+      },
+      "task_accuracy": {
+        "passed": 19,
+        "total": 24
+      },
+      "status_accuracy": {
+        "passed": 22,
+        "total": 24
+      },
+      "executable_instruction_accuracy": {
+        "passed": 13,
+        "total": 16
+      },
+      "full_scene_geometry_match": {
+        "passed": 13,
+        "total": 16
+      },
+      "expected_cad_execution": {
+        "passed": 15,
+        "total": 16
+      },
+      "generated_plan_execution": {
+        "passed": 15,
+        "total": 15
+      },
+      "clarification_status_accuracy": {
+        "passed": 4,
+        "total": 4
+      },
+      "clarification_content_accuracy": {
+        "passed": 4,
+        "total": 4
+      },
+      "unsupported_detection": {
+        "passed": 3,
+        "total": 4
+      },
+      "unsupported_reason_accuracy": {
+        "passed": 2,
+        "total": 4
+      },
+      "dialogue_localization": {
+        "passed": 8,
+        "total": 8
+      },
+      "exact_plan_match": {
+        "passed": 17,
+        "total": 24
+      },
+      "seconds_in_batches_with_these_rows": 1685.272
+    },
+    "ar": {
+      "schema_validity": {
+        "passed": 12,
+        "total": 12
+      },
+      "task_accuracy": {
+        "passed": 7,
+        "total": 12
+      },
+      "status_accuracy": {
+        "passed": 10,
+        "total": 12
+      },
+      "executable_instruction_accuracy": {
+        "passed": 5,
+        "total": 8
+      },
+      "full_scene_geometry_match": {
+        "passed": 5,
+        "total": 8
+      },
+      "expected_cad_execution": {
+        "passed": 7,
+        "total": 8
+      },
+      "generated_plan_execution": {
+        "passed": 7,
+        "total": 7
+      },
+      "clarification_status_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "clarification_content_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "unsupported_detection": {
+        "passed": 1,
+        "total": 2
+      },
+      "unsupported_reason_accuracy": {
+        "passed": 0,
+        "total": 2
+      },
+      "dialogue_localization": {
+        "passed": 4,
+        "total": 4
+      },
+      "exact_plan_match": {
+        "passed": 5,
+        "total": 12
+      },
+      "seconds_in_batches_with_these_rows": 1046.514
+    },
+    "en": {
+      "schema_validity": {
+        "passed": 12,
+        "total": 12
+      },
+      "task_accuracy": {
+        "passed": 12,
+        "total": 12
+      },
+      "status_accuracy": {
+        "passed": 12,
+        "total": 12
+      },
+      "executable_instruction_accuracy": {
+        "passed": 8,
+        "total": 8
+      },
+      "full_scene_geometry_match": {
+        "passed": 8,
+        "total": 8
+      },
+      "expected_cad_execution": {
+        "passed": 8,
+        "total": 8
+      },
+      "generated_plan_execution": {
+        "passed": 8,
+        "total": 8
+      },
+      "clarification_status_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "clarification_content_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "unsupported_detection": {
+        "passed": 2,
+        "total": 2
+      },
+      "unsupported_reason_accuracy": {
+        "passed": 2,
+        "total": 2
+      },
+      "dialogue_localization": {
+        "passed": 4,
+        "total": 4
+      },
+      "exact_plan_match": {
+        "passed": 12,
+        "total": 12
+      },
+      "seconds_in_batches_with_these_rows": 638.759
+    },
+    "runtime": {
+      "load_seconds": 4.36980667100579,
+      "peak_rss_kib": 3656000,
+      "http_smoke": [
+        {
+          "language": "en",
+          "seconds": 21.09427775599761,
+          "http_status": 200,
+          "body": {
+            "status": "ok",
+            "steps": [
+              {
+                "type": "create",
+                "unit": "mm",
+                "primitive": {
+                  "kind": "cube",
+                  "size": 3
+                },
+                "as": "result"
+              }
+            ]
+          }
+        },
+        {
+          "language": "ar",
+          "seconds": 22.19868317100918,
+          "http_status": 200,
+          "body": {
+            "status": "ok",
+            "steps": [
+              {
+                "type": "create",
+                "unit": "mm",
+                "primitive": {
+                  "kind": "cube",
+                  "size": 3
+                },
+                "as": "result"
+              }
+            ]
+          }
+        }
+      ],
+      "batch_size": 1,
+      "threads": 4,
+      "max_new_tokens": 320
+    }
+  }
+}

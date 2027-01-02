@@ -186,11 +186,34 @@ test("failed geometry, non-finite parameters and resource exhaustion leave the s
   const nonfinite = scene.execute({ type: "translate", id: a, offset: [NaN, 0, 0], unit: "mm" });
   check(!nonfinite.ok && nonfinite.code === "INVALID_COMMAND", "Reject invalid vectors.");
   equal(send(scene, { type: "inspect" }).scene, setup);
-  const high = send(scene, { type: "create", unit: "mm", primitive: { kind: "sphere", radius: 0.8, widthSegments: 16, heightSegments: 8 } }).createdId!;
-  send(scene, { type: "translate", id: high, offset: [0.7, 0.1, 0.17], unit: "mm" });
-  const box = addCube(scene);
+  const primitive = { kind: "sphere", radius: 10, widthSegments: 32, heightSegments: 16 } as const;
+  const first = send(scene, { type: "create", unit: "mm", primitive }).createdId!;
+  const second = send(scene, { type: "create", unit: "mm", primitive }).createdId!;
+  send(scene, { type: "rotate", id: second, axis: "y", angle: 23.71, unit: "deg" });
+  send(scene, { type: "translate", id: second, offset: [3.643, 0.731, 2.622], unit: "mm" });
   const before = send(scene, { type: "inspect" }).scene;
-  const budget = scene.execute({ type: "boolean", operation: "difference", a: box, b: high });
-  check(!budget.ok && budget.code === "RESOURCE_LIMIT", "High-tessellation operation must respect budgets.");
+  const budget = scene.execute({ type: "boolean", operation: "union", a: first, b: second });
+  check(!budget.ok && budget.code === "RESOURCE_LIMIT", "Complex curved geometry still exhausts the interactive budget.");
   equal(send(scene, { type: "inspect" }).scene, before);
+});
+
+test("centered editor sphere and cylinder produce previews in either cut order", () => {
+  const scene = new CadScene(false);
+  const a = send(scene, { type: "create", unit: "mm", primitive: primitiveDefaults.sphere }).createdId!;
+  const b = send(scene, { type: "create", unit: "mm", primitive: primitiveDefaults.cylinder }).createdId!;
+  const operations = [
+    { operation: "union", a, b },
+    { operation: "intersection", a, b },
+    { operation: "difference", a, b },
+    { operation: "difference", a: b, b: a },
+  ] as const;
+  for (const command of operations) {
+    const outcome = send(scene, { type: "boolean", ...command });
+    const model = outcome.scene.objects.at(-1)!;
+    check(model.preview.kind === "ready" && model.volume > 0, "Expected a nonempty indexed preview.");
+    equal(model.preview.indices.length, model.triangles * 3);
+    equal(outcome.scene.selection, [model.id]);
+    equal(outcome.scene.objects.map(object => object.visible), [false, false, true]);
+    equal(send(scene, { type: "undo" }).scene.objects.map(object => object.visible), [true, true]);
+  }
 });

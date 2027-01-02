@@ -1,0 +1,156 @@
+{
+  "english": {
+    "adapter": {
+      "archive_sha256": "76c3f90f5882b3b78a68b5c6361e3ba42cf94a247a88a14d9d94a9180395d308",
+      "training_hashes": {
+        "train": "9f1041a8da77f060e348aa0905ed63dbf2b4a89239d70c2c522ddd00847ae0bd",
+        "validation": "98f2cd5a0b792108e06c6e3e88f065e8032f63e69e799d9e5a169157d9f6a5d3"
+      },
+      "tensors": 392,
+      "parameters": 18464768,
+      "revision": "c681b5856f8356146c1481881925017884e2d530",
+      "checkpoint": "/content/csg_qlora_20261231T093541889989Z/checkpoints/checkpoint-225",
+      "weights_sha256": "128d82caa779d71046fa597385f7edc71a36eda1df8643fc2ec711689d9595f8",
+      "tokenizer_sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa"
+    },
+    "cohort": {
+      "english_sha256": "91e8bbd2ecd5a6094072059fc48c0ec4324b0361ac6e9eb2511a57211fe48312",
+      "arabic_sha256": "0a1f898f6df18f3c8db101daabef4389209e67a2d6759912cf033a662b7e3e06"
+    },
+    "endpoint_smoke": [
+      {
+        "language": "en",
+        "seconds": 25.550029598001856,
+        "http_status": 200,
+        "body": {
+          "status": "ok",
+          "steps": [
+            {
+              "type": "create",
+              "unit": "mm",
+              "primitive": {
+                "kind": "cube",
+                "size": 3
+              },
+              "as": "result"
+            }
+          ]
+        }
+      },
+      {
+        "language": "ar",
+        "seconds": 20.509190904995194,
+        "http_status": 200,
+        "body": {
+          "status": "clarify",
+          "question": "ما هو لون الضيف؟"
+        }
+      }
+    ]
+  },
+  "bilingual": {
+    "adapter": {
+      "archive_sha256": "07333248b279655c2ef60bf26461e9219db13af66591335d3b8e14fd3082a1f3",
+      "training_hashes": {
+        "train": "0d8db3b0833d36235865ecd69f8bf96fcc4634c6e9665e9774ae39fcac05c2be",
+        "validation": "2d9d5d23c555a5ebd46a45894f130b06e2f4b1af2ecadd4e7fd5a72243364514"
+      },
+      "tensors": 392,
+      "parameters": 18464768,
+      "revision": "c681b5856f8356146c1481881925017884e2d530",
+      "checkpoint": "/content/drive/MyDrive/CSG_Studio_Bilingual_Training/bilingual_qlora_v1/checkpoints/checkpoint-450",
+      "weights_sha256": "3e0b74babc35c32876889ba35a882bbee9d821871640cc7e29c46eca82030166",
+      "tokenizer_sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa"
+    },
+    "cohort": {
+      "english_sha256": "91e8bbd2ecd5a6094072059fc48c0ec4324b0361ac6e9eb2511a57211fe48312",
+      "arabic_sha256": "0a1f898f6df18f3c8db101daabef4389209e67a2d6759912cf033a662b7e3e06"
+    },
+    "endpoint_smoke": [
+      {
+        "language": "en",
+        "seconds": 21.09427775599761,
+        "http_status": 200,
+        "body": {
+          "status": "ok",
+          "steps": [
+            {
+              "type": "create",
+              "unit": "mm",
+              "primitive": {
+                "kind": "cube",
+                "size": 3
+              },
+              "as": "result"
+            }
+          ]
+        }
+      },
+      {
+        "language": "ar",
+        "seconds": 22.19868317100918,
+        "http_status": 200,
+        "body": {
+          "status": "ok",
+          "steps": [
+            {
+              "type": "create",
+              "unit": "mm",
+              "primitive": {
+                "kind": "cube",
+                "size": 3
+              },
+              "as": "result"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "installed_loopback_smoke": {
+    "instruction": "ضيف مكعب طول ضلعه 3 ملم.",
+    "plan": {
+      "status": "ok",
+      "steps": [
+        {
+          "type": "create",
+          "unit": "mm",
+          "primitive": {
+            "kind": "cube",
+            "size": 3
+          },
+          "as": "result"
+        }
+      ]
+    },
+    "visibleMeshMatch": true,
+    "predictedScene": [
+      {
+        "id": "object-1",
+        "name": "Cube 1",
+        "visible": true,
+        "triangles": 12,
+        "selected": 0,
+        "volume": 27,
+        "bounds": {
+          "min": [
+            -1.5,
+            -1.5,
+            -1.5
+          ],
+          "max": [
+            1.5,
+            1.5,
+            1.5
+          ]
+        },
+        "preview": "ready",
+        "mesh": "45322c8b605d75a69fc2a6e676547172824b162aeafaada532d1088a72acf336",
+        "displayTopology": {
+          "closedAndConsistent": true,
+          "signedVolume": 27
+        }
+      }
+    ]
+  }
+}

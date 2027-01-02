@@ -1,7 +1,9 @@
 import { dyadic, plus, sign } from "../math/dyadic.ts";
+import { unorientedNormalKey } from "../math/homogeneous.ts";
+import { classifyPointToPlane, coplanarFacing, exactPlaneEquation, planeFromExactPoints } from "../math/plane.ts";
 import { exactCross, exactDifference, exactDot } from "../math/predicates.ts";
 import type { BoundingBox } from "../mesh/measurements.ts";
-import { createConvexPolygon, createIndexedPolygonVertex, createSupportedPolygon } from "../mesh/polygon.ts";
+import { createConvexPolygon, createIndexedPolygonVertex, createSupportedPolygon, polygonPosition, projectedInteriorsOverlap } from "../mesh/polygon.ts";
 import type { ConvexPolygon, PolygonVertex } from "../mesh/polygon.ts";
 import { getConnectedComponents } from "../mesh/topology.ts";
 import { hasMeshArrays } from "../mesh/types.ts";
@@ -86,11 +88,43 @@ export function meshPolygons(mesh: TriangleMesh, budget: BooleanBudget): ConvexP
         }
         return handle;
       });
-      const support = construction?.planes[face];
+      const support = construction?.planes[face] ?? (construction && planeFromExactPoints(
+        polygonPosition(vertices[0]), polygonPosition(vertices[1]), polygonPosition(vertices[2]),
+      ));
       return support ? createSupportedPolygon(vertices, support) : createConvexPolygon(vertices);
     });
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
     throw new CsgBooleanError("INVALID_OPERAND", `Cannot form operand polygon: ${error.message}`, { cause: error });
+  }
+}
+
+/** A cut plane extending beyond its facet does not make a real gap ambiguous. */
+export function rejectAmbiguousSupports(
+  first: readonly ConvexPolygon[], second: readonly ConvexPolygon[], tolerance: number, budget: BooleanBudget,
+): void {
+  if (tolerance === 0) return;
+  const groups = new Map<string, ConvexPolygon[]>();
+  for (const polygon of first) {
+    budget.work();
+    const key = unorientedNormalKey(exactPlaneEquation(polygon.plane));
+    const group = groups.get(key);
+    if (group) group.push(polygon);
+    else groups.set(key, [polygon]);
+  }
+  for (const polygon of second) {
+    budget.work();
+    const key = unorientedNormalKey(exactPlaneEquation(polygon.plane));
+    for (const candidate of groups.get(key) ?? []) {
+      budget.work();
+      if (coplanarFacing(candidate.plane, polygon.plane) ||
+        !polygon.vertices.every(vertex => classifyPointToPlane(candidate.plane, vertex.point, tolerance) === "ON_PLANE")) {
+        continue;
+      }
+      budget.work(2 * candidate.vertices.length * polygon.vertices.length);
+      if (projectedInteriorsOverlap(candidate, polygon)) {
+        throw new CsgBooleanError("AMBIGUOUS_GEOMETRY", "Distinct supporting planes fall within the cut tolerance.");
+      }
+    }
   }
 }

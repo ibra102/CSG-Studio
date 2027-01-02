@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test \"src/engine/tests/*.test.ts\" \"src/cad/tests/*.test.ts\"",
+    "test": "node --test \"src/engine/tests/*.test.ts\" \"src/cad/tests/*.test.ts\" \"scripts/ai/tests/*.test.ts\"",
+    "dataset:generate": "node scripts/ai/generate.ts",
+    "dataset:generate:bilingual": "node scripts/ai/generate-bilingual.ts",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

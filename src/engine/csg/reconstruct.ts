@@ -3,9 +3,8 @@ import type { Plane } from "../math/plane.ts";
 import { bitWidth, collinear, compareCoordinate, exactKey, projectedSign, withinRoundingError } from "../math/homogeneous.ts";
 import type { ExactPoint } from "../math/homogeneous.ts";
 import { orient2D } from "../math/predicates.ts";
-import { boundingBoxesOverlap } from "../mesh/measurements.ts";
 import { isDegenerateTriangle } from "../mesh/normals.ts";
-import { polygonPosition, project } from "../mesh/polygon.ts";
+import { polygonPosition, project, projectedInteriorsOverlap } from "../mesh/polygon.ts";
 import type { ConvexPolygon } from "../mesh/polygon.ts";
 import type { Point3D, TriangleMesh } from "../mesh/types.ts";
 import { validateMesh } from "../mesh/validation.ts";
@@ -13,6 +12,7 @@ import { BooleanBudget, CsgBooleanError } from "./budget.ts";
 import { boundsOf, checkShells } from "./solid.ts";
 import { rememberConstruction } from "./construction.ts";
 import { checkTriangleContacts } from "./contact.ts";
+import { overlappingPairs } from "./spatial.ts";
 
 function rejectCoincidentFaces(polygons: readonly ConvexPolygon[], budget: BooleanBudget): void {
   const groups = new Map<string, ConvexPolygon[]>();
@@ -28,29 +28,54 @@ function rejectCoincidentFaces(polygons: readonly ConvexPolygon[], budget: Boole
   for (const group of groups.values()) {
     if (group.length < 2) continue;
     const bounds = group.map(polygon => boundsOf(polygon.vertices.map(vertex => vertex.point)));
-    const { axis } = planeProjection(group[0].plane);
-    const separated = (boundary: ExactPoint[], test: ExactPoint[], direction: number) =>
-      boundary.some((point, k) => test.every(candidate =>
-        projectedSign(point, boundary[(k + 1) % boundary.length], candidate, axis) !== direction));
-    for (let i = 0; i < group.length; i += 1) {
-      const a = group[i];
-      const first = a.vertices.map(polygonPosition);
-      const { facing } = planeProjection(a.plane);
-      for (let j = i + 1; j < group.length; j += 1) {
-        budget.work();
-        if (!boundingBoxesOverlap(bounds[i], bounds[j])) continue;
-        const b = group[j];
-        budget.work(2 * a.vertices.length * b.vertices.length);
-        const second = b.vertices.map(polygonPosition);
-        if (!separated(first, second, facing) && !separated(second, first, planeProjection(b.plane).facing)) {
-          throw new CsgBooleanError("RECONSTRUCTION_FAILED", "Surviving coplanar faces overlap in their interiors.");
-        }
+    overlappingPairs(bounds, budget, (i, j) => {
+      budget.work(2 * group[i].vertices.length * group[j].vertices.length);
+      if (projectedInteriorsOverlap(group[i], group[j])) {
+        throw new CsgBooleanError("RECONSTRUCTION_FAILED", "Surviving coplanar faces overlap in their interiors.");
       }
-    }
+    });
   }
 }
 
-function conformEdges(boundary: number[], points: Point3D[], exact: ExactPoint[], budget: BooleanBudget): number[] {
+class EdgePoints {
+  private readonly orders: number[][];
+
+  readonly points: Point3D[];
+
+  constructor(points: Point3D[]) {
+    this.points = points;
+    this.orders = [0, 1, 2].map(axis =>
+      points.map((_, index) => index).sort((a, b) => points[a][axis] - points[b][axis]));
+  }
+
+  private bound(axis: number, value: number, afterEquals: boolean): number {
+    const order = this.orders[axis];
+    let low = 0;
+    let high = order.length;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      const coordinate = this.points[order[mid]][axis];
+      if (coordinate < value || (afterEquals && coordinate === value)) low = mid + 1;
+      else high = mid;
+    }
+    return low;
+  }
+
+  candidates(a: Point3D, b: Point3D, budget: BooleanBudget): number[] {
+    const ranges = this.orders.map((_, axis) => [
+      this.bound(axis, Math.min(a[axis], b[axis]), false),
+      this.bound(axis, Math.max(a[axis], b[axis]), true),
+    ]);
+    const axis = ranges.reduce((best, [low, high], i) =>
+      high - low < ranges[best][1] - ranges[best][0] ? i : best, 0);
+    const [low, high] = ranges[axis];
+    budget.work(1 + high - low);
+    return this.orders[axis].slice(low, high);
+  }
+}
+
+function conformEdges(boundary: number[], spatial: EdgePoints, exact: ExactPoint[], budget: BooleanBudget): number[] {
+  const { points } = spatial;
   const conformed: number[] = [];
   for (let i = 0; i < boundary.length; i += 1) {
     const start = boundary[i];
@@ -64,15 +89,12 @@ function conformEdges(boundary: number[], points: Point3D[], exact: ExactPoint[]
       axis = [0, 1, 2].find(candidate => compareCoordinate(exact[start], exact[end], candidate) !== 0) ?? -1;
       if (axis < 0) throw new CsgBooleanError("RECONSTRUCTION_FAILED", "Collapsed exact polygon edge.");
     }
-    const low = Math.min(a[axis], b[axis]);
-    const high = Math.max(a[axis], b[axis]);
     const direction = compareCoordinate(exact[end], exact[start], axis);
     const interior: number[] = [];
-    budget.work(points.length);
-    for (let j = 0; j < points.length; j += 1) {
+    for (const j of spatial.candidates(a, b, budget)) {
+      if (j === start || j === end) continue;
       const point = points[j];
-      if (point[axis] < low || point[axis] > high ||
-        point.some((value, k) => value < Math.min(a[k], b[k]) || value > Math.max(a[k], b[k]))) continue;
+      if (point.some((value, k) => value < Math.min(a[k], b[k]) || value > Math.max(a[k], b[k]))) continue;
       if (compareCoordinate(exact[j], exact[start], axis) === direction &&
         compareCoordinate(exact[end], exact[j], axis) === direction &&
         collinear(exact[start], exact[end], exact[j])) interior.push(j);
@@ -94,8 +116,9 @@ function planarRegion(
   rounded: Point3D[], index: (point: ExactPoint) => number, budget: BooleanBudget,
 ): Region {
   const exposed = new Map<string, DirectedEdge>();
+  const spatial = new EdgePoints(rounded);
   for (const polygon of polygons) {
-    const boundary = conformEdges(polygon.vertices.map(vertex => index(polygonPosition(vertex))), rounded, exact, budget);
+    const boundary = conformEdges(polygon.vertices.map(vertex => index(polygonPosition(vertex))), spatial, exact, budget);
     for (let i = 0; i < boundary.length; i += 1) {
       const a = boundary[i];
       const b = boundary[(i + 1) % boundary.length];
@@ -223,9 +246,10 @@ export function reconstructMesh(polygons: readonly ConvexPolygon[], budget: Bool
       return index;
     })) });
   }
+  const spatial = new EdgePoints(mesh.vertices);
   for (const region of regions) {
     const before = mesh.triangles.length;
-    const loops = region.loops.map(loop => conformEdges(loop, mesh.vertices, exact, budget));
+    const loops = region.loops.map(loop => conformEdges(loop, spatial, exact, budget));
     for (const loop of loops) for (const vertex of loop) {
       budget.work();
       if (classifyPointToPlane(region.plane, mesh.vertices[vertex], tolerance) !== "ON_PLANE") {

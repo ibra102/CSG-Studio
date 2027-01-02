@@ -1,0 +1,43 @@
+{
+  "node": "v26.15.1",
+  "linux": "Linux-7.3.10-1-default-x86_64-with-glibc2.44",
+  "docker_server": "29.10.2-ce",
+  "cpu_model": "12th Gen Intel(R) Core(TM) i5-1245U",
+  "logical_cpu": 0,
+  "memory_cap_mib": 1024,
+  "repeats": 5,
+  "images": {
+    "cura": {
+      "tag": "csg-slicer-bench-cura:5.0.0",
+      "image_id": "sha256:50ce2586aa698fc1b7041974a23856759d68cf889ad1a95c6e2444440852a76b",
+      "image_size_bytes": 131348376,
+      "architecture": "amd64",
+      "package": "cura-engine",
+      "version": "1:5.0.0-5",
+      "profiles_sha256": {
+        "cura-extruder.def.json": "bd1836e9aa1d3f99c4d7307b8200f49af224d3f700193fb999e17c1a9786b63e",
+        "cura-printer.def.json": "3ce83acf67803785295ac7a60395ee319fb2ee2cdae2a1cbedd245d2a4c87006"
+      }
+    },
+    "prusa": {
+      "tag": "csg-slicer-bench-prusa:2.9.2",
+      "image_id": "sha256:4d3a5a261497a234a258eaa3dab2cfe0373e07a57a8cf815082ac6ff074a873e",
+      "image_size_bytes": 1828520990,
+      "architecture": "amd64",
+      "package": "prusa-slicer",
+      "version": "2.9.2+dfsg-1",
+      "profiles_sha256": {
+        "prusa.ini": "e9461d26a1e439ae1be716bcdbecaaee09f97ad88436143b474076897a264daa"
+      }
+    }
+  },
+  "source_revision": "33737c1e52900ea63717594229ddde0ded4f693e",
+  "benchmark_sources_sha256": {
+    "benchmarks/slicers/Dockerfile": "98ea464d766d8fe042a4ec278094a3467bee46b88caf498ea8a51a241a4a7629",
+    "benchmarks/slicers/generate.ts": "8692f1e84275e7482ecc42ccffe2607d817b56056b08d765bbf29230842ce12f",
+    "benchmarks/slicers/gcode.py": "8c4fbaccc60e1e69945dfbcfb15a491a4ad5ff3370104a6bc405aca1957e09a5",
+    "benchmarks/slicers/run.py": "0954644568f253be552bce84460be34c7e1e3188a06ea5cb82431458c3639f0d",
+    "benchmarks/slicers/slice.sh": "b33a7225bd2c91267249f319293018f39703dddc48b179ff68c2fd938a704089",
+    "src/cad/stl.ts": "35c3167221918019c923c952508aa5cddfb29197abcb370c79c2c43f97e341f5"
+  }
+}

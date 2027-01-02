@@ -1,5 +1,6 @@
-import { dyadic, roundedRatio } from "./dyadic.ts";
+import { dyadic, plus, roundedRatio, times } from "./dyadic.ts";
 import type { Dyadic, Sign } from "./dyadic.ts";
+import type { AffineTransform } from "./affine.ts";
 import type { Point3D } from "../mesh/types.ts";
 
 /** Integer homogeneous coordinates. Point denominators are positive and the tuple is primitive. */
@@ -32,8 +33,24 @@ export function integerCoefficients(a: Dyadic, b: Dyadic, c: Dyadic, d: Dyadic):
   return primitive(coefficient(a), coefficient(b), coefficient(c), coefficient(d));
 }
 
+export function unorientedNormalKey([a, b, c]: ExactPlane): string {
+  const direction = (a || b || c) < 0n ? -1n : 1n;
+  return primitive(direction * a, direction * b, direction * c, 0n).join(",");
+}
+
 export function exactPoint(point: Readonly<Point3D>): ExactPoint {
   return integerCoefficients(dyadic(point[0]), dyadic(point[1]), dyadic(point[2]), one);
+}
+
+export function transformExactPoint([x, y, z, w]: ExactPoint, transform: AffineTransform): ExactPoint {
+  const coordinate = (axis: number): Dyadic => {
+    const [a, b, c] = transform.linear[axis].map(dyadic);
+    return plus(
+      plus(times(a, integer(x)), times(b, integer(y))),
+      plus(times(c, integer(z)), times(dyadic(transform.translation[axis]), integer(w))),
+    );
+  };
+  return integerCoefficients(coordinate(0), coordinate(1), coordinate(2), integer(w));
 }
 
 export function exactKey(point: ExactPoint): string {

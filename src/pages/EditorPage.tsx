@@ -69,25 +69,6 @@ function EditorPage({ client, view, designId, designName, signedIn, onDesignName
     }
   }
 
-  async function handleBoxRequest(width?: number) {
-    const current = client.getView();
-    if (current.busy || current.scene !== scene) return "The scene changed. Please send your request again.";
-    if (scene.selection.length !== 1 || !active || active.preview.kind !== "ready" ||
-        (active.kind !== "cuboid" && active.kind !== "cube")) {
-      return "Select a single box or cube in Models and send your request again.";
-    }
-
-    const { min, max } = active.preview.bounds;
-    const currentWidth = max[0] - min[0];
-    if (width === undefined) {
-      return `${active.name} bounding box in millimeters. Width: ${currentWidth}. Height: ${max[1] - min[1]}. Depth: ${max[2] - min[2]}.`;
-    }
-
-    // The engine scales by a factor along X, while the chat requests an absolute width.
-    const result = await client.dispatch({ type: "scale", id: active.id, factors: [width / currentWidth, 1, 1] });
-    return result.ok ? `${active.name} width set to ${width} millimeters.` : result.message;
-  }
-
   return (
     <div className="min-h-screen bg-[#eef0e9]">
       <a href="#editor-main" className="sr-only z-50 rounded-lg bg-white px-4 py-3 text-stone-900 focus:not-sr-only focus:fixed focus:top-4 focus:left-4">Skip to workspace</a>
@@ -293,7 +274,7 @@ function EditorPage({ client, view, designId, designName, signedIn, onDesignName
             </div>
           </div>
         </details>
-        <DesignChat onBoxRequest={handleBoxRequest} />
+        <DesignChat client={client} signedIn={signedIn} revision={scene.revision} cadBusy={busy} />
       </main>
     </div>
   );

@@ -1,0 +1,41 @@
+services:
+  backend:
+    environment:
+      CSG_AI_SERVICE_URL: http://ai-inference:8010
+
+  ai-inference:
+    profiles: [ai]
+    build:
+      context: .
+      dockerfile: ai-service/Dockerfile
+      args:
+        TORCH_INDEX: "${CSG_AI_TORCH_INDEX:-https://download.pytorch.org/whl/cpu}"
+        INSTALL_BITSANDBYTES: "${CSG_AI_INSTALL_BITSANDBYTES:-false}"
+    init: true
+    environment:
+      CSG_AI_ADAPTER_PATH: /adapter
+      CSG_AI_ALLOW_DOWNLOAD: "${CSG_AI_ALLOW_DOWNLOAD:-false}"
+      CSG_AI_DEVICE: "${CSG_AI_DEVICE:-cpu}"
+      CSG_AI_PRECISION: "${CSG_AI_PRECISION:-auto}"
+      CSG_AI_LOADING: "${CSG_AI_LOADING:-standard}"
+      CSG_AI_CPU_THREADS: "${CSG_AI_CPU_THREADS:-4}"
+      CSG_AI_TIMEOUT_SECONDS: "${CSG_AI_TIMEOUT_SECONDS:-120}"
+      CSG_AI_VALIDATOR_TIMEOUT_SECONDS: "${CSG_AI_VALIDATOR_TIMEOUT_SECONDS:-5}"
+      CSG_AI_MAX_NEW_TOKENS: "${CSG_AI_MAX_NEW_TOKENS:-512}"
+    volumes:
+      - type: bind
+        source: "${CSG_AI_ADAPTER_PATH:-./ai-service/local-adapter}"
+        target: /adapter
+        read_only: true
+        bind:
+          create_host_path: false
+      - ai-model-cache:/model-cache
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8010/health/ready', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 5m
+
+volumes:
+  ai-model-cache:

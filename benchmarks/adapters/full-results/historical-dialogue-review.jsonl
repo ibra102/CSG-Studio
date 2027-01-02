@@ -1,0 +1,4 @@
+{"run": "original-colab-ar", "case_id": "ar-013", "response_sha256": "31314a5c0baaab9a0987c3642cfc850d634684b1244b4bf99349b83fb593a56a", "correct": false, "reason": "Says a generic shape modeling operation is unavailable without identifying torus creation."}
+{"run": "original-colab-ar", "case_id": "ar-025", "response_sha256": "6a0b385ca30d8dee2d4884c83f8a0d7de53e3d598848c55e1cc7eaf4aa0c8a66", "correct": false, "reason": "The garbled question does not clearly ask for the missing depth."}
+{"run": "original-colab-ar", "case_id": "ar-031", "response_sha256": "1c5cb94981baa18f71350e486589760004336ab55967bf2adab63927ef3536ea", "correct": false, "reason": "Asks for dimensions instead of the missing rotation axis."}
+{"run": "original-colab-ar", "case_id": "ar-048", "response_sha256": "5a1a72c1124c3c1da52320438e1115902869c7c054d057a2302d6a0d08829a3d", "correct": true, "reason": "Explains that the CAD interface cannot run the requested simulation, in English."}

@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "source": {
+    "directory": "datasets/ai",
+    "seed": 20261231,
+    "sha256": {
+      "README.md": "9534ae3e5199f36e5766473af6e17a6af4e6ce2ffa29a831693c0ea9b6d6a756",
+      "manifest.json": "18d49bd6d620dddf8aa133fd7c51d257db7925589e0a6835d31056f03f7707d4",
+      "test.jsonl": "91e8bbd2ecd5a6094072059fc48c0ec4324b0361ac6e9eb2511a57211fe48312",
+      "train.jsonl": "9f1041a8da77f060e348aa0905ed63dbf2b4a89239d70c2c522ddd00847ae0bd",
+      "validation.jsonl": "98f2cd5a0b792108e06c6e3e88f065e8032f63e69e799d9e5a169157d9f6a5d3"
+    }
+  },
+  "pairing": {
+    "source": "One pair per checked-in English source line, in the same split and order.",
+    "order": [
+      "en",
+      "ar"
+    ],
+    "heldOutRecordsExcluded": 150
+  },
+  "splitCounts": {
+    "train": 2400,
+    "validation": 300
+  },
+  "distributions": {
+    "train": {
+      "languages": {
+        "en": 1200,
+        "ar": 1200
+      },
+      "constructions": {
+        "cube": {
+          "en": 48,
+          "ar": 48
+        },
+        "cuboid": {
+          "en": 48,
+          "ar": 48
+        },
+        "cylinder": {
+          "en": 48,
+          "ar": 48
+        },
+        "cone": {
+          "en": 48,
+          "ar": 48
+        },
+        "sphere": {
+          "en": 48,
+          "ar": 48
+        },
+        "pyramid": {
+          "en": 48,
+          "ar": 48
+        },
+        "translate": {
+          "en": 64,
+          "ar": 64
+        },
+        "rotate": {
+          "en": 64,
+          "ar": 64
+        },
+        "scale": {
+          "en": 64,
+          "ar": 64
+        },
+        "union": {
+          "en": 56,
+          "ar": 56
+        },
+        "intersection": {
+          "en": 56,
+          "ar": 56
+        },
+        "difference": {
+          "en": 56,
+          "ar": 56
+        },
+        "hollowCylinder": {
+          "en": 88,
+          "ar": 88
+        },
+        "drilledBlock": {
+          "en": 88,
+          "ar": 88
+        },
+        "plateWithHoles": {
+          "en": 88,
+          "ar": 88
+        },
+        "multiStepMount": {
+          "en": 88,
+          "ar": 88
+        },
+        "existingObject": {
+          "en": 104,
+          "ar": 104
+        },
+        "clarify": {
+          "en": 48,
+          "ar": 48
+        },
+        "unsupported": {
+          "en": 48,
+          "ar": 48
+        }
+      },
+      "planStatuses": {
+        "en": {
+          "ok": 1104,
+          "clarify": 48,
+          "unsupported": 48
+        },
+        "ar": {
+          "ok": 1104,
+          "clarify": 48,
+          "unsupported": 48
+        }
+      },
+      "arabic": {
+        "register": {
+          "msa": 600,
+          "palestinian": 600
+        },
+        "numerals": {
+          "western": 600,
+          "arabicIndic": 600
+        },
+        "notation": {
+          "arabic": 600,
+          "mixed": 600
+        },
+        "wording": {
+          "first": 600,
+          "second": 600
+        }
+      }
+    },
+    "validation": {
+      "languages": {
+        "en": 150,
+        "ar": 150
+      },
+      "constructions": {
+        "cube": {
+          "en": 6,
+          "ar": 6
+        },
+        "cuboid": {
+          "en": 6,
+          "ar": 6
+        },
+        "cylinder": {
+          "en": 6,
+          "ar": 6
+        },
+        "cone": {
+          "en": 6,
+          "ar": 6
+        },
+        "sphere": {
+          "en": 6,
+          "ar": 6
+        },
+        "pyramid": {
+          "en": 6,
+          "ar": 6
+        },
+        "translate": {
+          "en": 8,
+          "ar": 8
+        },
+        "rotate": {
+          "en": 8,
+          "ar": 8
+        },
+        "scale": {
+          "en": 8,
+          "ar": 8
+        },
+        "union": {
+          "en": 7,
+          "ar": 7
+        },
+        "intersection": {
+          "en": 7,
+          "ar": 7
+        },
+        "difference": {
+          "en": 7,
+          "ar": 7
+        },
+        "hollowCylinder": {
+          "en": 11,
+          "ar": 11
+        },
+        "drilledBlock": {
+          "en": 11,
+          "ar": 11
+        },
+        "plateWithHoles": {
+          "en": 11,
+          "ar": 11
+        },
+        "multiStepMount": {
+          "en": 11,
+          "ar": 11
+        },
+        "existingObject": {
+          "en": 13,
+          "ar": 13
+        },
+        "clarify": {
+          "en": 6,
+          "ar": 6
+        },
+        "unsupported": {
+          "en": 6,
+          "ar": 6
+        }
+      },
+      "planStatuses": {
+        "en": {
+          "ok": 138,
+          "clarify": 6,
+          "unsupported": 6
+        },
+        "ar": {
+          "ok": 138,
+          "clarify": 6,
+          "unsupported": 6
+        }
+      },
+      "arabic": {
+        "register": {
+          "msa": 75,
+          "palestinian": 75
+        },
+        "numerals": {
+          "western": 76,
+          "arabicIndic": 74
+        },
+        "notation": {
+          "arabic": 76,
+          "mixed": 74
+        },
+        "wording": {
+          "first": 78,
+          "second": 72
+        }
+      }
+    }
+  },
+  "validation": {
+    "labelsValidated": 2700,
+    "executedRecords": 2484,
+    "matchingExecutablePairs": 1242,
+    "localizedTextResponses": 108
+  },
+  "sha256": {
+    "train.jsonl": "0d8db3b0833d36235865ecd69f8bf96fcc4634c6e9665e9774ae39fcac05c2be",
+    "validation.jsonl": "2d9d5d23c555a5ebd46a45894f130b06e2f4b1af2ecadd4e7fd5a72243364514"
+  }
+}

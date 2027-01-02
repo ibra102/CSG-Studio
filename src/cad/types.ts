@@ -1,3 +1,5 @@
+import type { AIPlan } from "../ai/plan.ts";
+
 export type ObjectId = string;
 export type Triple = readonly [number, number, number];
 export type Axis = "x" | "y" | "z";
@@ -62,7 +64,9 @@ export type CadOutcome =
   | { ok: true; scene: SceneSnapshot; message: string; createdId?: ObjectId }
   | { ok: false; code: CadErrorCode; message: string };
 
-export type CadRequest = { id: number; command: CadCommand; replay?: readonly CadCommand[] };
+// Journal transactions are an editor protocol. They are never allowed as AIPlan steps.
+export type CadJournalEntry = CadCommand | { type: "applyAIPlan"; plan: Extract<AIPlan, { status: "ok" }> };
+export type CadRequest = { id: number; command: CadJournalEntry; replay?: readonly CadJournalEntry[] };
 export type CadReply = { id: number; outcome: CadOutcome; fatal?: boolean };
 
 export const emptyScene: SceneSnapshot = { revision: 0, objects: [], selection: [], canUndo: false, canRedo: false };

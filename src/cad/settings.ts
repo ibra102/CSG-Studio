@@ -1,4 +1,4 @@
-import type { Primitive } from "./types.ts";
+import type { CadCommand, Primitive } from "./types.ts";
 
 export const MIN_SIZE_MM = 0.001;
 export const MAX_SIZE_MM = 10_000;
@@ -17,3 +17,8 @@ export const primitiveDefaults: Record<Primitive["kind"], Primitive> = {
   sphere: { kind: "sphere", radius: 10, widthSegments: 8, heightSegments: 4 },
   pyramid: { kind: "pyramid", radius: 10, height: 20, sides: 4 },
 };
+
+
+export const initialBoxCommand = {
+  type: "create", unit: "mm", name: "Box 01", primitive: { kind: "cuboid", width: 50, height: 30, depth: 20 },
+} as const satisfies CadCommand;

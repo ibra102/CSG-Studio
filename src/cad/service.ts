@@ -8,7 +8,7 @@ export function createCadService(withInitialBox = true): (request: CadRequest) =
     if (request.replay) {
       const restored = new CadScene(withInitialBox);
       for (const command of request.replay) {
-        const result = restored.execute(command);
+        const result = restored.executeJournalEntry(command);
         if (!result.ok) return {
           id: request.id, fatal: true,
           outcome: failure("WORKER_FAILED", "The confirmed command journal could not be replayed."),
@@ -16,7 +16,7 @@ export function createCadService(withInitialBox = true): (request: CadRequest) =
       }
       scene = restored;
     }
-    const outcome = scene.execute(request.command);
+    const outcome = scene.executeJournalEntry(request.command);
     return { id: request.id, outcome, fatal: !outcome.ok && outcome.code === "WORKER_FAILED" };
   };
 }
